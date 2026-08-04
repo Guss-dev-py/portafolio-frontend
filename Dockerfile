@@ -1,14 +1,14 @@
 # Etapa 1: build
-# Build context: raíz del repo (para acceder tanto a frontend/ como a infra/)
+# El build context es la raíz de este repo.
 FROM node:20-alpine AS builder
 WORKDIR /app
 
-# Copiar dependencias del frontend e instalar
-COPY frontend/package*.json ./
+# Las dependencias se copian antes que el código: mientras el package-lock no
+# cambie, Docker reusa la capa del npm ci y el build no vuelve a instalar nada.
+COPY package*.json ./
 RUN npm ci
 
-# Copiar el código fuente del frontend
-COPY frontend/ .
+COPY . .
 
 # Inyectar la URL de la API como build arg
 ARG VITE_API_URL=/api
@@ -17,6 +17,10 @@ ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 
 # Etapa 2: servidor estático con nginx
+#
+# Acá está el punto de la imagen multi-stage: node y los node_modules (cientos
+# de MB) se quedan en la etapa `builder` y NO viajan. Lo único que cruza es el
+# dist/ compilado. Imagen final: ~76 MB en vez de ~500 MB.
 #
 # La imagen `unprivileged` corre el master Y los workers como uid 101. La
 # oficial arranca el master como root (solo para poder bindear puertos <1024) y
@@ -28,11 +32,11 @@ RUN npm run build
 # funcionando, porque quien bindea el 80 del host es el daemon de Docker.
 FROM nginxinc/nginx-unprivileged:1.27-alpine AS runner
 
-# Copiar el build del frontend
 COPY --from=builder /app/dist /usr/share/nginx/html
 
-# Copiar la plantilla de nginx.conf (contiene ${BACKEND_PORT})
-COPY infra/nginx/nginx.conf /etc/nginx/templates/default.conf.template
+# Plantilla de nginx: el entrypoint oficial corre envsubst sobre los .template
+# de /etc/nginx/templates antes de arrancar. Acá se sustituye ${BACKEND_PORT}.
+COPY nginx.conf /etc/nginx/templates/default.conf.template
 
 # Puerto del backend al que apunta el proxy_pass — se sobreescribe desde el compose
 ENV BACKEND_PORT=3001
@@ -43,6 +47,4 @@ EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=5s --start-period=5s --retries=3 \
   CMD wget -q --spider http://127.0.0.1:8080/ || exit 1
 
-# nginx-entrypoint usa /etc/nginx/templates/*.template y corre envsubst automáticamente
-# antes de iniciar nginx — comportamiento nativo de la imagen oficial nginx
 CMD ["nginx", "-g", "daemon off;"]
