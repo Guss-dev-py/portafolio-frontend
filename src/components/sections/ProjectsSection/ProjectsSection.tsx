@@ -1,5 +1,5 @@
 import { useState, type RefObject } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { useProjects } from '../../../hooks/useProjects';
 import { useProjectsJsonLd } from '../../../hooks/useProjectsJsonLd';
 import { useInView } from '../../../motion/hooks/useInView';
@@ -30,7 +30,7 @@ function ProjectRow({ project: p, index }: { project: Project; index: number }) 
     // contenedor y el link real es el nombre del proyecto, estirado por CSS
     // para cubrirla entera (`.rowLink::after`). La fila entera sigue siendo
     // clickeable y las acciones propias viven por encima del área estirada.
-    <motion.div className={styles.indexRow} variants={fadeUp}>
+    <m.div className={styles.indexRow} variants={fadeUp}>
       <span className={styles.rowNum}>
         {String(index + 1).padStart(2, '0')}
       </span>
@@ -66,7 +66,7 @@ function ProjectRow({ project: p, index }: { project: Project; index: number }) 
       </div>
       <div className={styles.rowTech} onMouseLeave={() => setTechsExpanded(false)}>
         {visibleTechs.map((t, ti) => (
-          <motion.span
+          <m.span
             key={t}
             className={styles.techChip}
             // Solo los chips revelados por el "+N" entran animados; los siempre
@@ -82,7 +82,7 @@ function ProjectRow({ project: p, index }: { project: Project; index: number }) 
             }}
           >
             {t}
-          </motion.span>
+          </m.span>
         ))}
         {!techsExpanded && hiddenCount > 0 && (
           <button
@@ -111,7 +111,7 @@ function ProjectRow({ project: p, index }: { project: Project; index: number }) 
           </a>
         )}
       </div>
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -126,7 +126,7 @@ export function ProjectsSection() {
 
   return (
     <section id="proyectos" className={styles.section} aria-label="Proyectos" ref={ref as RefObject<HTMLElement>}>
-      <motion.div
+      <m.div
         className={styles.sectionHead}
         variants={fadeUp}
         initial="hidden"
@@ -134,7 +134,7 @@ export function ProjectsSection() {
       >
         <span className={styles.num}>02</span>
         <h2 className={styles.title}><span className={styles.sym}>//</span> proyectos</h2>
-      </motion.div>
+      </m.div>
 
       {loading && (
         <div className={styles.skeletonList}>
@@ -172,7 +172,7 @@ export function ProjectsSection() {
       )}
 
       {!loading && !error && projects.length > 0 && (
-        <motion.div
+        <m.div
           className={styles.indexList}
           variants={staggerContainer(0.08, 0.1)}
           initial="hidden"
@@ -187,11 +187,11 @@ export function ProjectsSection() {
           {projects.map((p, i) => (
             <ProjectRow key={p.id} project={p} index={i} />
           ))}
-        </motion.div>
+        </m.div>
       )}
 
       {!loading && !error && projects.length === 0 && (
-        <motion.div
+        <m.div
           className={styles.emptyState}
           variants={fadeUp}
           initial="hidden"
@@ -205,7 +205,7 @@ export function ProjectsSection() {
               github.com/Guss-dev-py →
             </a>
           </p>
-        </motion.div>
+        </m.div>
       )}
 
       <div className={styles.listFooter}>

@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { lazy, Suspense, Component } from "react";
+import { LazyMotion } from "framer-motion";
 import type { ReactNode, ErrorInfo } from "react";
 import { NavigationBar } from "./components/NavigationBar/NavigationBar";
 import { RegBar } from "./components/RegBar/RegBar";
@@ -122,8 +123,14 @@ function PortfolioApp() {
   );
 }
 
+// El componente `m` entra en la carga inicial; las features de animación
+// llegan en su propio chunk apenas arranca la app. `strict` hace fallar a
+// cualquier `motion.div` que se cuele y vuelva a traer el paquete entero.
+const loadMotionFeatures = () => import("./motion/features").then((r) => r.default);
+
 function App() {
   return (
+    <LazyMotion features={loadMotionFeatures} strict>
     <ErrorBoundary>
     <ToastProvider>
       <BrowserRouter>
@@ -146,6 +153,7 @@ function App() {
       </BrowserRouter>
     </ToastProvider>
     </ErrorBoundary>
+    </LazyMotion>
   );
 }
 

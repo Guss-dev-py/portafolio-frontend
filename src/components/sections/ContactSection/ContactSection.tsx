@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
 import { useState, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { apiClient } from '../../../api/client';
 import { asciiBox } from '../../../utils/asciiBox';
 import { describeSubmitError } from './submitError';
@@ -108,15 +108,15 @@ export function ContactSection() {
 
   return (
     <section id="contacto" className={styles.section} aria-label="Contacto" ref={ref as RefObject<HTMLElement>}>
-      <motion.div className={styles.sectionHead} variants={fadeUp} initial="hidden" animate={animate}>
+      <m.div className={styles.sectionHead} variants={fadeUp} initial="hidden" animate={animate}>
         <span className={styles.num}>03</span>
         <h2 className={styles.title}><span className={styles.sym}>//</span> contacto</h2>
         <span className={styles.meta}>respondo en menos de 24h · GMT-3</span>
-      </motion.div>
+      </m.div>
 
       <div className={styles.twoCol}>
         {/* Left */}
-        <motion.div className={styles.leftCol} variants={slideInLeft} initial="hidden" animate={animate}>
+        <m.div className={styles.leftCol} variants={slideInLeft} initial="hidden" animate={animate}>
           <p className={styles.lead}>
             ¿Tenés un proyecto en mente? <em className={styles.leadAccent}>¡Escribime!</em>
           </p>
@@ -155,10 +155,10 @@ export function ContactSection() {
               <span className={styles.caArrow} aria-hidden="true">→</span>
             </a>
           </div>
-        </motion.div>
+        </m.div>
 
         {/* Right: Form card */}
-        <motion.div className={styles.formCard} variants={fadeUp} initial="hidden" animate={animate}>
+        <m.div className={styles.formCard} variants={fadeUp} initial="hidden" animate={animate}>
           <div className={styles.formCardHead}>
             <span><span className={styles.sym}>//</span> formulario</span>
           </div>
@@ -273,7 +273,7 @@ export function ContactSection() {
               </div>
             </form>
           )}
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );

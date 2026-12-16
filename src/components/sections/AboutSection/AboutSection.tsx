@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { skillGroups } from '../../../data/skills';
 import { itbaCertificate as cert, formatIssued } from '../../../data/education';
 import { useInView } from '../../../motion/hooks/useInView';
@@ -19,7 +19,7 @@ export function AboutSection() {
 
   return (
     <section id="sobre" className={styles.section} aria-label="Sobre mí" ref={ref as RefObject<HTMLElement>}>
-      <motion.div
+      <m.div
         className={styles.sectionHead}
         variants={fadeUp}
         initial="hidden"
@@ -27,29 +27,29 @@ export function AboutSection() {
       >
         <span className={styles.num}>01</span>
         <h2 className={styles.title}><span className={styles.sym}>//</span> sobre<span className={styles.sym}>.</span>mí</h2>
-      </motion.div>
+      </m.div>
 
       <div className={styles.aboutGrid}>
         {/* Left: Bio paragraphs */}
-        <motion.div
+        <m.div
           className={styles.bioCol}
           variants={staggerContainer(0.12, 0.1)}
           initial="hidden"
           animate={animate}
         >
-          <motion.p className={styles.bioPara} variants={fadeUp}>
+          <m.p className={styles.bioPara} variants={fadeUp}>
             Mi interés por la programación nació con mis primeros ejercicios en Python. Lo que comenzó como curiosidad rápidamente se convirtió en el deseo de comprender cómo se construyen las herramientas digitales que utilizamos todos los días. Descubrir que podía transformar una idea en un programa, una aplicación web o un sistema completo fue lo que me impulsó a seguir aprendiendo y a interesarme también por áreas como la ciberseguridad.
-          </motion.p>
-          <motion.p className={styles.bioPara} variants={fadeUp}>
+          </m.p>
+          <m.p className={styles.bioPara} variants={fadeUp}>
             Actualmente curso el segundo año de <strong>Ingeniería Informática en la UNPAZ</strong> y desarrollo proyectos full stack, tiendas de comercio electrónico y sistemas adaptados a necesidades específicas. Trabajo con tecnologías como React, TypeScript, Node.js, Express, Python y PostgreSQL, complementándolas con herramientas de infraestructura como Docker, Nginx y Linux. Lo que más disfruto del desarrollo es aplicar la creatividad dentro de un proceso técnico para convertir una necesidad abstracta en una solución real, funcional y útil para quien la utiliza.
-          </motion.p>
-          <motion.p className={styles.bioPara} variants={fadeUp}>
+          </m.p>
+          <m.p className={styles.bioPara} variants={fadeUp}>
             Fuera de la tecnología, disfruto de la pesca, el trekking, la música, tocar la guitarra y compartir un mate. También intento mantener un equilibrio entre la universidad, mis proyectos, el gimnasio y el tiempo con amigos. Mi objetivo profesional es continuar creciendo como desarrollador, especializarme en <strong>ciberseguridad</strong> y participar en proyectos de gran escala dentro de una empresa donde pueda asumir desafíos cada vez más complejos.
-          </motion.p>
-        </motion.div>
+          </m.p>
+        </m.div>
 
         {/* Right: Meta blocks */}
-        <motion.div
+        <m.div
           className={styles.metaCol}
           variants={staggerContainer(0.15, 0.2)}
           initial="hidden"
@@ -60,7 +60,7 @@ export function AboutSection() {
               formación es dato duro y no estaba en ningún lado más que una
               línea del hero. Se usa la misma retícula clave/valor que el bloque
               de stack para no inventar vocabulario nuevo. */}
-          <motion.div className={styles.metaBlock} variants={slideInLeft}>
+          <m.div className={styles.metaBlock} variants={slideInLeft}>
             <div className={styles.mbHead}>
               <span><span className={styles.sym}>//</span> educación</span>
               <span>2 registros</span>
@@ -107,9 +107,9 @@ export function AboutSection() {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </m.div>
 
-          <motion.div className={styles.metaBlock} variants={slideInLeft}>
+          <m.div className={styles.metaBlock} variants={slideInLeft}>
             <div className={styles.mbHead}>
               <span><span className={styles.sym}>//</span> stack</span>
               <span>{totalSkills} herramientas</span>
@@ -118,22 +118,22 @@ export function AboutSection() {
               {skillGroups.map(group => (
                 <div key={group.category} className={styles.srRow}>
                   <span className={styles.srK}>{group.category}</span>
-                  <motion.div
+                  <m.div
                     className={styles.srV}
                     variants={staggerContainer(0.06)}
                     initial="hidden"
                     animate={animate}
                   >
                     {group.skills.map(s => (
-                      <motion.span key={s.name} className={styles.srTag} variants={scaleIn}>{s.name}</motion.span>
+                      <m.span key={s.name} className={styles.srTag} variants={scaleIn}>{s.name}</m.span>
                     ))}
-                  </motion.div>
+                  </m.div>
                 </div>
               ))}
             </div>
-          </motion.div>
+          </m.div>
 
-          <motion.div className={styles.metaBlock} variants={slideInLeft}>
+          <m.div className={styles.metaBlock} variants={slideInLeft}>
             <div className={styles.mbHead}>
               <span><span className={styles.sym}>//</span> sectores de interés</span>
               <span>★</span>
@@ -143,8 +143,8 @@ export function AboutSection() {
                 Desarrollo backend y APIs, tecnología financiera (FinTech), productos SaaS B2B y Ciberseguridad (Secure APIs, Cloud Security, Pentesting).
               </span>
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       </div>
     </section>
   );

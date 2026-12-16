@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { scrimFade } from '../../motion/variants';
 import { useMessages } from '../../hooks/useMessages';
@@ -27,9 +27,9 @@ function formatTime(d: Date): string {
 function formatUptime(ms: number): string {
   const s = Math.floor(ms / 1000);
   const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
+  const min = Math.floor((s % 3600) / 60);
   const sec = s % 60;
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+  return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
 }
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
@@ -166,7 +166,7 @@ export function AdminLayout() {
               se desvaneciera en vez de desaparecer de golpe. */}
           <AnimatePresence>
             {sidebarOpen && (
-              <motion.div
+              <m.div
                 className={styles.sideBackdrop}
                 onClick={() => setSidebarOpen(false)}
                 aria-hidden="true"

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { scrimFade, dialogPop, fadeOnly } from '../../motion/variants';
 import { useReducedMotion } from '../../motion/hooks/useReducedMotion';
 import styles from './ConfirmDialog.module.css';
@@ -46,7 +46,7 @@ export function ConfirmDialog({ open, title, body, confirmLabel = 'Confirmar', o
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
           className={styles.backdrop}
           onClick={onCancel}
           role="dialog"
@@ -59,7 +59,7 @@ export function ConfirmDialog({ open, title, body, confirmLabel = 'Confirmar', o
         >
           {/* El diálogo escala aparte del scrim: si escalaran juntos, el
               oscurecido del fondo se movería con él. */}
-          <motion.div
+          <m.div
             className={styles.dialog}
             onClick={e => e.stopPropagation()}
             variants={reduced ? fadeOnly : dialogPop}
@@ -76,8 +76,8 @@ export function ConfirmDialog({ open, title, body, confirmLabel = 'Confirmar', o
                 {confirmLabel}
               </button>
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

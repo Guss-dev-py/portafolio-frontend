@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { ToastContext } from './toastContext';
 import type { ToastInput } from './toastContext';
 import { toastSlide, fadeOnly } from '../../motion/variants';
@@ -26,7 +26,7 @@ function ToastItem({ item, onRemove }: { item: Toast; onRemove: (id: string) => 
   }, [item.id, onRemove]);
 
   return (
-    <motion.div
+    <m.div
       className={`${styles.toast} ${item.variant === 'danger' ? styles.danger : styles.ok}`}
       variants={reduced ? fadeOnly : toastSlide}
       initial="hidden"
@@ -39,7 +39,7 @@ function ToastItem({ item, onRemove }: { item: Toast; onRemove: (id: string) => 
         <strong className={styles.title}>{item.title}</strong>
         {item.msg && <span className={styles.msg}>{item.msg}</span>}
       </div>
-    </motion.div>
+    </m.div>
   );
 }
 

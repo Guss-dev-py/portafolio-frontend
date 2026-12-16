@@ -37,3 +37,11 @@ El sitio necesita animaciones de entrada por scroll, micro-interacciones y (a fu
 - **GSAP + ScrollTrigger** — imperativa, pesada, y duplicaría motores.
 - **Solo CSS** — no cubre gestos, interrupción ni física de springs.
 - **View Transition API** — ver ADR 0007.
+
+## Actualización (2026-12-16): carga diferida con `LazyMotion`
+
+framer-motion era el 29 % del chunk inicial (motion-dom, framer-motion y motion-utils: unos 266 kB sin comprimir de 925). Ahora la app monta `<LazyMotion features={…} strict>` en `App.tsx` y los componentes usan `m.div` en vez de `motion.div`. El componente `m` es chico y va en la carga inicial; las features de animación (`domMax`, porque el Toast usa `layout`) viven en `src/motion/features.ts` y llegan en un chunk aparte apenas arranca la app.
+
+- Chunk inicial: de 129,3 kB a 101,5 kB con gzip. Las features pesan 27,3 kB y no bloquean el primer render.
+- `strict` hace fallar en runtime a cualquier `motion.*` que se cuele, y `vite/__tests__/lazyMotion.test.ts` lo detecta antes: un solo `motion.div` vuelve a meter el paquete entero en la carga inicial.
+- Los hooks (`useInView`, `useReducedMotion`) y `AnimatePresence` se siguen importando de `framer-motion`: son livianos y funcionan igual con `m`.
