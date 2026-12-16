@@ -103,6 +103,9 @@
   text-decoration-style: dotted;
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
+  /* El padding vertical de un inline agranda la zona de toque hasta 24 px
+     (WCAG 2.5.8) sin mover el renglón de la terminal. */
+  padding-block: 3px;
   cursor: pointer;
 }
 
