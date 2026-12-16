@@ -2,6 +2,7 @@ import type { RefObject } from 'react';
 import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { apiClient } from '../../../api/client';
+import { asciiBox } from '../../../utils/asciiBox';
 import { describeSubmitError } from './submitError';
 import { useToast } from '../../Toast/toastContext';
 import { useInView } from '../../../motion/hooks/useInView';
@@ -16,6 +17,8 @@ interface FormData {
   email: string;
   message: string;
 }
+
+const SENT_BOX = asciiBox('✓ ENVIADO');
 
 function validate(d: FormData): Record<string, string> {
   const e: Record<string, string> = {};
@@ -174,7 +177,7 @@ export function ContactSection() {
             >
               {/* El cajón de guiones se lee carácter por carácter. Es
                   decoración: el texto de abajo ya dice lo mismo. */}
-              <pre className={styles.ascii} aria-hidden="true">{`  ╔══════════════╗\n  ║   ✓ ENVIADO  ║\n  ╚══════════════╝`}</pre>
+              <pre className={styles.ascii} aria-hidden="true">{SENT_BOX}</pre>
               <p className={styles.successMsg}>
                 Mensaje enviado. Gracias {form.name || 'amigo'}. Te escribo a {form.email || 'tu email'}.
               </p>

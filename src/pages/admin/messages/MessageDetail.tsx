@@ -1,7 +1,11 @@
 import { useMessagesPage } from './messagesContext';
 import { formatDate } from './messageLinks';
+import { asciiBox } from '../../../utils/asciiBox';
 import { ActiveMessageActions, TrashedMessageActions } from './MessageDetailActions';
 import styles from '../admin.module.css';
+
+const BOX_EMPTY = asciiBox('@ bandeja vacía');
+const BOX_NONE_OPEN = asciiBox('@ ninguno abierto');
 
 export function MessageDetail() {
   const { messages, selection } = useMessagesPage();
@@ -11,8 +15,15 @@ export function MessageDetail() {
     return (
       <div className={styles.detailPane}>
         <div className={styles.emptyDetail}>
-          <pre className={styles.asciiEnv}>{`  ╔═══════════════╗\n  ║  ✉  sin msg   ║\n  ╚═══════════════╝`}</pre>
-          <p>{messages.length === 0 ? 'Cuando alguien escriba desde el portfolio, el mensaje aparece acá.' : 'Seleccioná un mensaje'}</p>
+          {/* Decoración: el párrafo de abajo dice lo mismo en palabras. */}
+          <pre className={styles.asciiEnv} aria-hidden="true">
+            {messages.length === 0 ? BOX_EMPTY : BOX_NONE_OPEN}
+          </pre>
+          <p>
+            {messages.length === 0
+              ? 'Cuando alguien escriba desde el portfolio, el mensaje aparece acá.'
+              : 'Elegí un mensaje de la lista para leerlo.'}
+          </p>
         </div>
       </div>
     );

@@ -175,6 +175,21 @@ describe('MessagesPage', () => {
     expect(screen.getByText('No hay mensajes.')).toBeInTheDocument();
   });
 
+  it('el detalle vacío explica qué va a pasar y la caja de dibujo queda fuera del lector de pantalla', () => {
+    const { container } = renderPage(makeMessagesApi([]));
+    expect(screen.getByText('Cuando alguien escriba desde el portfolio, el mensaje aparece acá.')).toBeInTheDocument();
+    const box = container.querySelector('pre')!;
+    expect(box).toHaveAttribute('aria-hidden', 'true');
+    const lines = box.textContent!.split('\n');
+    expect(new Set(lines.map(l => [...l].length)).size).toBe(1);
+    expect(box.textContent).not.toContain('✉');
+  });
+
+  it('con mensajes y ninguno abierto, el detalle pide elegir uno', () => {
+    renderPage(makeMessagesApi([makeMessage(1, 'read')]));
+    expect(screen.getByText('Elegí un mensaje de la lista para leerlo.')).toBeInTheDocument();
+  });
+
   it('los mensajes en papelera no aparecen en la vista por defecto', () => {
     const messages = [makeMessage(1, 'read'), makeMessage(2, 'read', new Date().toISOString())];
     renderPage(makeMessagesApi(messages));
