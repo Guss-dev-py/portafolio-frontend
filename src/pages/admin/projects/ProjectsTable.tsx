@@ -1,3 +1,4 @@
+import { resolveAssetUrl } from '../../../api/client';
 import { relDateDays } from '../../../utils/date';
 import { AdminTableSkeleton } from '../AdminTableSkeleton';
 import { useProjectsPage } from './projectsContext';
@@ -40,7 +41,21 @@ export function ProjectsTable() {
           >
             <ReorderControls index={i} projectName={p.name} />
             <div className={styles.rowName}>
-              <div className={styles.rowThumb} aria-hidden="true" />
+              {p.imageUrl ? (
+                // Decorativa: el nombre va al lado. El rayado queda solo para
+                // los proyectos sin imagen.
+                <img
+                  src={resolveAssetUrl(p.imageUrl)}
+                  alt=""
+                  className={styles.rowThumb}
+                  width={32}
+                  height={24}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <div className={styles.rowThumb} aria-hidden="true" />
+              )}
               <span className={styles.rowNameText}>{p.name}</span>
             </div>
             <span className={styles.rowDesc}>{p.description}</span>

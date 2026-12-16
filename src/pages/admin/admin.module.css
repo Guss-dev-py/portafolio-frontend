@@ -682,6 +682,7 @@
   background-size: 6px 6px;
   flex-shrink: 0;
   border: 1px solid var(--hairline);
+  object-fit: cover;
 }
 
 .rowNameText {

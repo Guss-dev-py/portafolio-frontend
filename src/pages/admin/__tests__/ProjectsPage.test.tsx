@@ -180,6 +180,16 @@ describe('ProjectsPage', () => {
     await waitFor(() => expect(api.removeProject).toHaveBeenCalledExactlyOnceWith(project.id));
   });
 
+  it('cada fila muestra la miniatura real del proyecto, o el rayado si no tiene imagen', () => {
+    const conImagen = { ...makeProject(1), imageUrl: 'https://example.com/p1.webp' };
+    const { container } = renderPage(makeProjectsApi([conImagen, makeProject(2)]));
+    const miniaturas = container.querySelectorAll('img[src="https://example.com/p1.webp"]');
+    expect(miniaturas).toHaveLength(1);
+    // Decorativa: el nombre del proyecto ya está al lado.
+    expect(miniaturas[0]).toHaveAttribute('alt', '');
+    expect(container.querySelectorAll('img')).toHaveLength(1);
+  });
+
   it('sin proyectos muestra el estado vacío', () => {
     renderPage(makeProjectsApi([]));
     expect(screen.getByText('No hay proyectos. Agregá el primero.')).toBeInTheDocument();
