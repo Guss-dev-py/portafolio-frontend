@@ -42,10 +42,11 @@ APIs, fintech, SaaS B2B y ciberseguridad.
 - [LV Nutrition](https://lvnutrition.store): tienda de suplementos deportivos.
   Next.js, TypeScript, Vercel, integración con la API de WhatsApp. Trabajo en
   equipo. Repositorio privado.
-- [Portafolio](https://github.com/Guss-dev-py/portafolio): este mismo sitio, con
-  su panel de administración. React, TypeScript, Node.js, Express, PostgreSQL,
-  Docker, Nginx. **Es el único de los tres con código público**, así que es el
-  que sirve para evaluar cómo escribe.
+- Portafolio: este mismo sitio, con su panel de administración, en dos
+  repositorios públicos: [frontend](https://github.com/Guss-dev-py/portafolio-frontend)
+  (React 19, Vite, TypeScript) y [API](https://github.com/Guss-dev-py/portafolio-backend)
+  (Node.js, Express, PostgreSQL, Zod, Docker). **Es el único de los tres con
+  código público**, así que es el que sirve para evaluar cómo escribe.
 
 ## Enlaces
 
