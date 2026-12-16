@@ -988,14 +988,23 @@
   .page {
     padding: 16px 16px;
   }
+  /* La columna de acciones medía 80 px y Editar + Eliminar necesitan el doble:
+     Eliminar quedaba cortado. Y el encabezado conservaba sus 6 celdas en una
+     grilla de 4, así que MODIFICADO y ACCIONES bajaban encimadas. */
   .tableRow {
-    grid-template-columns: 40px 1fr 1fr 80px;
+    grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr) auto;
   }
   .rowDesc,
-  .rowDate { display: none; }
+  .rowDate,
+  .tableHead > :nth-child(3),
+  .tableHead > :nth-child(5) { display: none; }
 
   .statsStrip {
     grid-template-columns: repeat(2, 1fr);
+  }
+  /* En 2 columnas la celda de la derecha sumaba su borde al del marco. */
+  .statCell:nth-child(2n) {
+    border-right: none;
   }
 
   .messagesLayout {
@@ -1007,6 +1016,19 @@
   }
   .msgEmail,
   .msgDate { display: none; }
+}
+
+/* En el celular la fila pasa a ficha: número y nombre arriba; tecnologías y
+   acciones debajo, a todo el ancho. El encabezado no tiene columnas a las que
+   nombrar, así que se va. */
+@media (max-width: 600px) {
+  .tableRow {
+    grid-template-columns: 40px minmax(0, 1fr);
+    row-gap: 10px;
+  }
+  .tableHead { display: none; }
+  .rowTech,
+  .tableActions { grid-column: 2 / -1; }
 }
 
 /* ─── REORDENAMIENTO POR ARRASTRE ─────────────────────────────────────
