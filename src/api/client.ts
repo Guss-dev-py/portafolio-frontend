@@ -1,4 +1,13 @@
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
+/**
+ * Sin VITE_API_URL, un build de producción usa `/api` del mismo dominio (nginx
+ * en Docker, rewrite en Vercel) y `vite dev` el backend local en :3001.
+ */
+export function resolveApiBase(env: { VITE_API_URL?: string; DEV: boolean }): string {
+  if (env.VITE_API_URL) return env.VITE_API_URL;
+  return env.DEV ? "http://localhost:3001" : "/api";
+}
+
+const BASE_URL = resolveApiBase(import.meta.env);
 
 export function buildUrl(path: string): string {
   const base = BASE_URL.endsWith("/") ? BASE_URL.slice(0, -1) : BASE_URL;
