@@ -18,7 +18,7 @@ Este repo contiene **solo el frontend**. El backend, la base y el
 Necesita el backend corriendo en `http://localhost:3001`.
 
 ```bash
-cp .env.example .env    # VITE_API_URL=http://localhost:3001
+cp .env.example .env    # opcional: sin VITE_API_URL, `vite dev` usa http://localhost:3001
 npm install
 npm run dev             # → http://localhost:5173
 ```
@@ -58,6 +58,43 @@ Dos cosas a tener en cuenta:
 `nginx.conf` es una plantilla: el entrypoint de nginx corre `envsubst` sobre ella
 y sustituye `${BACKEND_PORT}` antes de arrancar. Además del fallback de SPA para
 React Router, resuelve el `X-Robots-Tag` de `/admin` y el cache de assets.
+
+---
+
+## Producción en Vercel
+
+Importar el repo en Vercel: detecta Vite solo y `vercel.json` hace lo que en
+Docker hace nginx:
+
+- `/api/*` se reenvía a la API en Render (rewrite externo). El navegador ve un
+  solo dominio, así que no hay CORS, y las imágenes de `/api/uploads/*` quedan
+  en el CDN de Vercel (el backend las marca inmutables).
+- Fallback de SPA a `index.html`, `X-Robots-Tag: noindex` en `/admin`, caché de
+  un año en `/assets/` (llevan hash) y headers de seguridad.
+
+**Si la URL de Render no es `portafolio-backend.onrender.com`**, cambiarla en el
+`destination` del primer rewrite. La guía completa (Supabase, Render, monitor)
+está en el README del backend.
+
+Variable de entorno en Vercel: **`VITE_SITE_URL`**, el dominio público.
+`VITE_API_URL` no hace falta: sin ella, un build de producción usa `/api`.
+
+---
+
+## Dominio público (`VITE_SITE_URL`)
+
+El canonical, Open Graph, el JSON-LD, `sitemap.xml`, `robots.txt` y `llms.txt`
+llevan el dominio en el HTML/archivo crudo, porque los crawlers de IA no
+ejecutan JavaScript y Google puede quedarse con el canonical del HTML crudo.
+`vite/siteUrlPlugin.ts` lo escribe en el build:
+
+- `index.html` y las plantillas de `seo/` llevan la marca `__SITE_URL__`.
+- Sin variable, el dominio es el de `src/config/siteUrl.ts`.
+- Una URL que no sea un origen `https` sin ruta **corta el build**: un canonical
+  roto no da ningún error visible, solo deja de indexarse el sitio.
+
+`robots.txt`, `sitemap.xml` y `llms.txt` viven en `seo/` y no en `public/`:
+`public/` se copia tal cual, sin pasar por el plugin.
 
 ---
 
