@@ -1,12 +1,16 @@
 import type { RefObject } from 'react';
 import { motion } from 'framer-motion';
 import { skillGroups } from '../../../data/skills';
+import { itbaCertificate as cert, formatIssued } from '../../../data/education';
 import { useInView } from '../../../motion/hooks/useInView';
 import { useReducedMotion } from '../../../motion/hooks/useReducedMotion';
 import { fadeUp, slideInLeft, staggerContainer, scaleIn } from '../../../motion/variants';
 import styles from './AboutSection.module.css';
 
 const totalSkills = skillGroups.reduce((acc, g) => acc + g.skills.length, 0);
+
+const [certThumb1x, certThumb2x] = cert.images;
+const certFull = cert.images[cert.images.length - 1];
 
 export function AboutSection() {
   const reduced = useReducedMotion();
@@ -59,7 +63,7 @@ export function AboutSection() {
           <motion.div className={styles.metaBlock} variants={slideInLeft}>
             <div className={styles.mbHead}>
               <span><span className={styles.sym}>//</span> educación</span>
-              <span>en curso</span>
+              <span>2 registros</span>
             </div>
             <div className={styles.mbBody}>
               {/* Jerarquía, no grilla: la carrera manda, la institución la
@@ -67,13 +71,40 @@ export function AboutSection() {
                   mono para el título del registro, serif para la prosa. */}
               <div className={styles.eduMain}>
                 <span className={styles.eduDegree}>Ingeniería Informática</span>
-                <span className={styles.eduOrg}>Universidad Nacional de José C. Paz (UNPAZ)</span>
+                <span className={styles.eduOrg}>Universidad Nacional de José C. Paz (UNPAZ) — en curso</span>
               </div>
               <div className={styles.eduHighlight}>
                 <span className={styles.eduDot} aria-hidden="true">●</span>
                 <span>
                   Ingreso destacado — <strong>Top 16%</strong> del Ciclo de Inicio Universitario (2026)
                 </span>
+              </div>
+              {/* Segundo registro, separado con regla de tinta como cada fila
+                  del índice de proyectos. La miniatura es la evidencia; el
+                  enlace a POK, la forma de comprobarla. */}
+              <div className={styles.eduCert}>
+                <a className={styles.certThumb} href={certFull.src} target="_blank" rel="noopener">
+                  <img
+                    src={certThumb1x.src}
+                    srcSet={`${certThumb1x.src} ${certThumb1x.width}w, ${certThumb2x.src} ${certThumb2x.width}w`}
+                    sizes="112px"
+                    width={certThumb1x.width}
+                    height={certThumb1x.height}
+                    alt={cert.alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </a>
+                <div className={styles.certBody}>
+                  <span className={styles.eduDegree}>{cert.title}</span>
+                  <span className={styles.eduOrg}>{cert.issuer} — {cert.scholarship}</span>
+                  <span className={styles.certMeta}>
+                    {cert.hours} h · {cert.stack} · {formatIssued(cert.issued)}
+                  </span>
+                  <a className={styles.certVerify} href={cert.verifyUrl} target="_blank" rel="noopener noreferrer">
+                    verificar en POK<span aria-hidden="true"> ↗</span>
+                  </a>
+                </div>
               </div>
             </div>
           </motion.div>

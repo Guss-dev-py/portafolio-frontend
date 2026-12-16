@@ -188,6 +188,60 @@
   font-weight: 600;
 }
 
+/* Certificado: miniatura a la izquierda, registro a la derecha. La regla de
+   tinta arriba lo separa del registro anterior como una fila nueva. */
+.eduCert {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 16px;
+  align-items: start;
+  padding: 16px;
+  border-top: 1px solid var(--rule);
+}
+
+.certThumb {
+  display: block;
+  line-height: 0;
+  border: 1px solid var(--hairline);
+  transition: border-color var(--t-base);
+}
+
+.certThumb:hover {
+  border-color: var(--accent);
+}
+
+.certThumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.certBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.certMeta {
+  font-family: var(--mono);
+  font-size: var(--fs-11);
+  letter-spacing: var(--ls-wide);
+  color: var(--ink-dim);
+  margin-top: 4px;
+}
+
+.certVerify {
+  font-family: var(--mono);
+  font-size: var(--fs-12);
+  align-self: flex-start;
+  /* 24px de alto como mínimo (WCAG 2.5.8): en móvil medía 20. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  margin-top: 2px;
+}
+
 .srV {
   display: flex;
   flex-wrap: wrap;
