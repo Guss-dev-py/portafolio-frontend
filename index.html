@@ -43,10 +43,10 @@
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Augusto Freire" />
         <meta property="og:locale" content="es_AR" />
-        <meta property="og:url" content="https://freire.ucielbustamante.com/" />
+        <meta property="og:url" content="__SITE_URL__/" />
         <meta property="og:title" content="Augusto Freire — FullStack Developer" />
         <meta property="og:description" content="FullStack Developer · Buenos Aires, AR. React · Node · Python · PostgreSQL. Disponible para freelance y full-time." />
-        <meta property="og:image" content="https://freire.ucielbustamante.com/og-image.png" />
+        <meta property="og:image" content="__SITE_URL__/og-image.png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:image:alt" content="Augusto Freire — FullStack Developer. Buenos Aires, AR." />
@@ -58,10 +58,10 @@
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Augusto Freire — FullStack Developer" />
         <meta name="twitter:description" content="FullStack Developer · Buenos Aires, AR. React · Node · Python · PostgreSQL." />
-        <meta name="twitter:image" content="https://freire.ucielbustamante.com/og-image.png" />
+        <meta name="twitter:image" content="__SITE_URL__/og-image.png" />
         <meta name="twitter:image:alt" content="Augusto Freire — FullStack Developer. Buenos Aires, AR." />
 
-        <link rel="canonical" href="https://freire.ucielbustamante.com/" />
+        <link rel="canonical" href="__SITE_URL__/" />
 
         <!-- Structured data: va en el HTML servido y no inyectado por JS.
              Google (guía de JS SEO, diciembre 2025) puede demorar el
@@ -76,9 +76,9 @@
           "@graph": [
             {
               "@type": "Person",
-              "@id": "https://freire.ucielbustamante.com/#persona",
+              "@id": "__SITE_URL__/#persona",
               "name": "Augusto Freire",
-              "url": "https://freire.ucielbustamante.com/",
+              "url": "__SITE_URL__/",
               "jobTitle": "FullStack Developer",
               "email": "mailto:augustofreire02@gmail.com",
               "description": "FullStack Developer. Construyo productos digitales de punta a punta con React, Node, Python y PostgreSQL.",
@@ -91,6 +91,20 @@
                 "@type": "CollegeOrUniversity",
                 "name": "Universidad Nacional de José C. Paz"
               },
+              "hasCredential": {
+                "@type": "EducationalOccupationalCredential",
+                "name": "Certificación Avanzada en Full Stack Developer",
+                "credentialCategory": "certificate",
+                "description": "306 horas sobre el stack MERN (MongoDB, Express, React y Node.js). Beca Santander Open Academy.",
+                "timeRequired": "PT306H",
+                "dateCreated": "2026-12-10",
+                "url": "https://view.pok.tech/social/b7426954-9485-48aa-81a5-b70a97aca58e/7007f0542863aa51f670769eb2815bc0e3315bba921538ffba1abed44c1e5d2aa5756d182a4e7d951f7a7c2257cbb556b701d5321203fd9516caad06be288a58",
+                "recognizedBy": {
+                  "@type": "CollegeOrUniversity",
+                  "name": "Instituto Tecnológico de Buenos Aires",
+                  "url": "https://www.itba.edu.ar"
+                }
+              },
               "knowsAbout": [
                 "React", "TypeScript", "Node.js", "Express", "Python",
                 "PostgreSQL", "Docker", "Nginx", "Next.js"
@@ -102,13 +116,13 @@
             },
             {
               "@type": "WebSite",
-              "@id": "https://freire.ucielbustamante.com/#sitio",
-              "url": "https://freire.ucielbustamante.com/",
+              "@id": "__SITE_URL__/#sitio",
+              "url": "__SITE_URL__/",
               "name": "Augusto Freire — FullStack Developer",
               "description": "Portfolio de Augusto Freire, FullStack Developer en Buenos Aires, Argentina.",
               "inLanguage": "es-AR",
-              "author": { "@id": "https://freire.ucielbustamante.com/#persona" },
-              "publisher": { "@id": "https://freire.ucielbustamante.com/#persona" }
+              "author": { "@id": "__SITE_URL__/#persona" },
+              "publisher": { "@id": "__SITE_URL__/#persona" }
             }
           ]
         }

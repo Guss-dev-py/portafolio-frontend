@@ -19,6 +19,10 @@ de más abajo y el structured data del `<head>`.
 Augusto Freire es desarrollador fullstack en Buenos Aires, Argentina. Cursa el
 segundo año de ingeniería informática en la Universidad Nacional de José C. Paz
 (UNPAZ), donde ingresó en el top 16% del Ciclo de Inicio Universitario (2026).
+En diciembre de 2026 completó la Certificación Avanzada en Full Stack Developer
+del ITBA (Educación Ejecutiva, 306 horas, stack MERN) con la beca Santander Open
+Academy; el certificado se puede verificar en
+[POK](https://view.pok.tech/social/b7426954-9485-48aa-81a5-b70a97aca58e/7007f0542863aa51f670769eb2815bc0e3315bba921538ffba1abed44c1e5d2aa5756d182a4e7d951f7a7c2257cbb556b701d5321203fd9516caad06be288a58).
 Trabaja de punta a punta: diseña la interfaz, escribe la API, modela la base de
 datos y arma el despliegue. Sus focos declarados son el desarrollo backend y de
 APIs, fintech, SaaS B2B y ciberseguridad.
@@ -45,10 +49,10 @@ APIs, fintech, SaaS B2B y ciberseguridad.
 
 ## Enlaces
 
-- [Sitio](https://freire.ucielbustamante.com/)
+- [Sitio](__SITE_URL__/)
 - [GitHub](https://github.com/Guss-dev-py)
 - [LinkedIn](https://www.linkedin.com/in/augusto-freire-web)
-- [CV en PDF](https://freire.ucielbustamante.com/cv.pdf)
+- [CV en PDF](__SITE_URL__/cv.pdf)
 - Contacto: augustofreire02@gmail.com
 
 ## Aviso para agentes

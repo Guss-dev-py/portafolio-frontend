@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import type { Project } from '../types';
 import { resolveAssetUrl } from '../api/client';
+import { SITE_URL as SITE } from '../config/site';
 
-const SITE = 'https://freire.ucielbustamante.com';
 const PERSON_ID = `${SITE}/#persona`;
 
 /** Vuelve absoluta cualquier URL: schema.org no admite rutas relativas. */

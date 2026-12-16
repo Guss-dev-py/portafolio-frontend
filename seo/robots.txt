@@ -1,4 +1,4 @@
-# robots.txt — freire.ucielbustamante.com
+# robots.txt — __SITE_URL__
 # Portfolio one-page. Todo el contenido indexable vive en la raíz.
 
 User-agent: *
@@ -63,4 +63,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://freire.ucielbustamante.com/sitemap.xml
+Sitemap: __SITE_URL__/sitemap.xml

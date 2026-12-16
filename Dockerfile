@@ -13,6 +13,9 @@ COPY . .
 # Inyectar la URL de la API como build arg
 ARG VITE_API_URL=/api
 ENV VITE_API_URL=$VITE_API_URL
+# Dominio público para canonical, OG y sitemap. Vacío = el default de src/config/siteUrl.ts.
+ARG VITE_SITE_URL=
+ENV VITE_SITE_URL=$VITE_SITE_URL
 
 RUN npm run build
 
