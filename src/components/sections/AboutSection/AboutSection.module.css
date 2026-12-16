@@ -110,10 +110,20 @@
   padding: 16px;
 }
 
+/* La columna de categorías medía 80 px fijos y HERRAMIENTAS ocupa más: se
+   metía sobre la primera etiqueta. Con subgrid todas las filas comparten una
+   columna del ancho de la categoría más larga y las etiquetas siguen alineadas. */
+.stackBody {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
 .srRow {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: start;
+  column-gap: 12px;
   padding: 12px 16px;
   border-bottom: 1px solid var(--hairline);
 }
@@ -123,8 +133,6 @@
 }
 
 .srK {
-  width: 80px;
-  flex-shrink: 0;
   font-family: var(--mono);
   font-size: var(--fs-11);
   color: var(--ink-mute);

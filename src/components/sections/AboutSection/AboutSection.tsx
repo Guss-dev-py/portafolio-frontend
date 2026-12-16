@@ -114,7 +114,7 @@ export function AboutSection() {
               <span><span className={styles.sym}>//</span> stack</span>
               <span>{totalSkills} herramientas</span>
             </div>
-            <div className={styles.mbBody}>
+            <div className={`${styles.mbBody} ${styles.stackBody}`}>
               {skillGroups.map(group => (
                 <div key={group.category} className={styles.srRow}>
                   <span className={styles.srK}>{group.category}</span>
