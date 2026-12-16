@@ -271,13 +271,13 @@ export function AdminLayout() {
           <span className={health === null || health.api ? styles.statusConn : styles.statusErr}>
             {health === null ? '○ CONECTANDO' : health.api ? '● CONECTADO' : '○ SIN CONEXIÓN'}
           </span>
-          <span className={styles.statusSep}>·</span>
+          <span className={styles.statusSep} aria-hidden="true">·</span>
           <span>RUTA: /admin{routeLabel}</span>
-          <span className={styles.statusSep}>·</span>
+          <span className={styles.statusSep} aria-hidden="true">·</span>
           <span>PROY: {projects.length}</span>
-          <span className={styles.statusSep}>·</span>
+          <span className={styles.statusSep} aria-hidden="true">·</span>
           <span>MSG: {messages.length} ({unreadCount} no leídos)</span>
-          <span className={styles.statusSep}>·</span>
+          <span className={styles.statusSep} aria-hidden="true">·</span>
           <span>UPTIME: {formatUptime(now.getTime() - startTime)}</span>
         </div>
       </div>

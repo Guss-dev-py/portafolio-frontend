@@ -14,6 +14,7 @@
   --hairline:    #b3ab95;
   --rule:        #161412;
   --accent:      #c1272d;
+  --accent-on-ink: #e0565c; /* el rojo sobre las losas de tinta: 4.95:1 (con --accent daba 3.15) */
   --accent-2:    #161412;
   /* Variante para TEXTO, misma idea que `--status-open-text`. El sello rojo da
      4,02:1 sobre `--bg-2` y no alcanza para texto de 10-11px (glifo del ítem
@@ -49,7 +50,7 @@
   /* Statusbar del admin: losa de tinta con texto papel en el tema base */
   --statusbar-bg:  var(--ink);
   --statusbar-fg:  rgba(243, 239, 229, 0.7);
-  --statusbar-sep: rgba(243, 239, 229, 0.3);
+  --statusbar-sep: rgba(243, 239, 229, 0.45); /* 4.1:1; con 0.3 daba 2.5 */
   /* La barra de estado del admin es una losa de tinta en los tres temas, así
      que el verde de "conectado" siempre va sobre fondo oscuro. `--status-open`
      del tema claro está pensado para fondos claros y ahí da 4,16:1. Este es el
@@ -117,6 +118,7 @@
   --hairline:    #474130;
   --rule:        #ece7d9;
   --accent:      #e0565c; /* sello-red +luminosidad para AA sobre fondo oscuro */
+  --accent-on-ink: #c1272d; /* sobre la losa clara del tema oscuro: 4.73:1 (con --accent daba 3.01) */
   --accent-2:    #ece7d9;
   --accent-text: #e8767b; /* 5,30:1 sobre --bg-2 oscuro; el --accent da 4,10 */
   --status-open: #46b96e;
@@ -157,7 +159,7 @@
   --warn:        #ffb000;
   --statusbar-bg:  #0b130c;
   --statusbar-fg:  #2fb35c;
-  --statusbar-sep: #1d4a29;
+  --statusbar-sep: #237a3f; /* 3.5:1; el #1d4a29 de antes daba 1.85 */
   --statusbar-ok:  #41f07e; /* 12,57:1 sobre la losa del hacker */
 }
 

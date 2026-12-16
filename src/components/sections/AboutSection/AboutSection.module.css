@@ -288,3 +288,9 @@
     display: none;
   }
 }
+
+/* Los // de las losas de tinta usan el rojo del tema opuesto: con --accent no
+   llegaban a 4.5:1 sobre la losa. */
+.mbHead .sym {
+  color: var(--accent-on-ink);
+}
