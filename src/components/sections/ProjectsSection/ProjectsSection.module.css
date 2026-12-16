@@ -378,8 +378,33 @@
      donde ocurren la mayoría de las primeras visitas. Ahora bajan a una fila
      propia en vez de eliminarse. */
   .rowTech {
-    grid-column: 2 / -1;
+    grid-column: 1 / -1;
     margin-top: 10px;
+  }
+  /* Con número, miniatura y texto en la misma línea, el texto quedaba en unos
+     180 px y la descripción se volvía una tira. Ahora número y miniatura van
+     arriba y el texto, las tecnologías y el año usan todo el ancho. */
+  .rowName {
+    display: contents;
+  }
+  .rowName > div {
+    grid-column: 1 / -1;
+    margin-top: 12px;
+  }
+  .rowYear {
+    grid-column: 1 / -1;
+  }
+  .rowName > * {
+    transition: transform var(--t-slow);
+  }
+}
+
+@media (max-width: 600px) and (hover: hover) and (pointer: fine) {
+  .indexRow:hover .rowName > * {
+    transform: translateX(16px);
+  }
+  .indexRow:active .rowName > * {
+    transform: translate(16px, 1px);
   }
 }
 
