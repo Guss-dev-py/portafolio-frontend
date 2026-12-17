@@ -6,7 +6,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://portafolio-backend.onrender.com/api/:path*"
+      "destination": "https://portafolio-backend-n6fc.onrender.com/api/:path*"
     },
     {
       "source": "/admin",
