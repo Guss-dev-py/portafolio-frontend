@@ -11,10 +11,11 @@ const raiz = path.resolve(__dirname, '../..');
 const leer = (f: string) => fs.readFileSync(path.join(raiz, f), 'utf8');
 
 describe('404 de verdad', () => {
-  it('Vercel reescribe a la SPA solo la home y el admin, no cualquier ruta', () => {
+  it('Vercel reescribe a la SPA solo rutas explícitas del admin, sin comodín :path*', () => {
     const { rewrites } = JSON.parse(leer('vercel.json')) as { rewrites: { source: string; destination: string }[] };
     const aLaSpa = rewrites.filter((r) => r.destination === '/index.html').map((r) => r.source);
-    expect(aLaSpa.sort()).toEqual(['/admin', '/admin/:path*']);
+    expect(aLaSpa.length).toBeGreaterThan(0);
+    expect(aLaSpa.every((s) => s.startsWith('/admin') && !s.includes(':path*'))).toBe(true);
   });
 
   it('nginx devuelve 404 con la misma página fuera de la home y el admin', () => {

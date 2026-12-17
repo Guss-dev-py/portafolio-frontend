@@ -9,11 +9,11 @@
       "destination": "https://portafolio-backend-n6fc.onrender.com/api/:path*"
     },
     {
-      "source": "/admin",
+      "source": "/admin(/)?",
       "destination": "/index.html"
     },
     {
-      "source": "/admin/:path*",
+      "source": "/admin/(login|projects|messages|settings|logs)(/)?",
       "destination": "/index.html"
     }
   ],
