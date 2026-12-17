@@ -13,6 +13,7 @@ import { ToastProvider } from "./components/Toast/Toast";
 import { WorkStatusProvider } from "./hooks/WorkStatusProvider";
 import { BackToTop } from "./components/BackToTop/BackToTop";
 import { AuthGuard } from "./pages/admin/AuthGuard";
+import { ADMIN_BASE, ADMIN_SEGMENTS } from "./config/adminRoutes";
 import { retryImport } from "./utils/retryImport";
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
@@ -135,17 +136,19 @@ function App() {
     <ToastProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/admin/login" element={lazyRoute(<LoginPage />)} />
+          {/* Si se agrega o quita una ruta del admin, actualizar también
+              src/config/adminRoutes.ts, vercel.json y nginx.conf. */}
+          <Route path={`${ADMIN_BASE}/${ADMIN_SEGMENTS.login}`} element={lazyRoute(<LoginPage />)} />
           <Route element={<AuthGuard />}>
             {/* Dos límites anidados: el de arriba espera el layout, el de cada
                 página espera su propio chunk. Así el shell del admin aparece
                 una sola vez y navegar entre secciones no lo desmonta. */}
-            <Route path="/admin" element={lazyRoute(<AdminLayout />)}>
-              <Route index element={<Navigate to="projects" replace />} />
-              <Route path="projects" element={lazyRoute(<ProjectsPage />)} />
-              <Route path="messages" element={lazyRoute(<MessagesPage />)} />
-              <Route path="settings" element={lazyRoute(<SettingsPage />)} />
-              <Route path="logs" element={lazyRoute(<LogsPage />)} />
+            <Route path={ADMIN_BASE} element={lazyRoute(<AdminLayout />)}>
+              <Route index element={<Navigate to={ADMIN_SEGMENTS.projects} replace />} />
+              <Route path={ADMIN_SEGMENTS.projects} element={lazyRoute(<ProjectsPage />)} />
+              <Route path={ADMIN_SEGMENTS.messages} element={lazyRoute(<MessagesPage />)} />
+              <Route path={ADMIN_SEGMENTS.settings} element={lazyRoute(<SettingsPage />)} />
+              <Route path={ADMIN_SEGMENTS.logs} element={lazyRoute(<LogsPage />)} />
             </Route>
           </Route>
           <Route path="/*" element={<PortfolioApp />} />
