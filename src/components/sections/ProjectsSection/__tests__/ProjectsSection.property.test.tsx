@@ -217,47 +217,6 @@ describe('Property 8 — All projects render as index rows in ProjectsSection', 
   // preventDefault, porque vivía dentro del <a> de la fila. Ahora que la fila
   // no es un link, es un <a> de verdad: navegación nativa, menú contextual,
   // "abrir en pestaña nueva" y anuncio correcto como link.
-  it('"Ver repo" es un link real al repositorio, en pestaña nueva', () => {
-    const projects = makeProjects(1);
-    mockedUseProjects.mockReturnValue({
-      projects,
-      loading: false,
-      error: null,
-      refetch: vi.fn(),
-      addProject: vi.fn(),
-      editProject: vi.fn(),
-      removeProject: vi.fn(),
-      reorder: vi.fn(),
-    });
-
-    const { container } = render(<ProjectsSection />);
-    const verRepo = container.querySelector('[class*="verRepo"]')!;
-
-    expect(verRepo.tagName.toLowerCase()).toBe('a');
-    expect(verRepo.getAttribute('href')).toBe(projects[0].repoUrl);
-    expect(verRepo.getAttribute('target')).toBe('_blank');
-    expect(verRepo.getAttribute('rel')).toContain('noopener');
-    expect(verRepo.getAttribute('aria-label')).toContain(projects[0].name);
-  });
-
-  it('"Ver repo" is not rendered when the project has no repoUrl', () => {
-    const projects = makeProjects(1);
-    projects[0].repoUrl = '';
-    mockedUseProjects.mockReturnValue({
-      projects,
-      loading: false,
-      error: null,
-      refetch: vi.fn(),
-      addProject: vi.fn(),
-      editProject: vi.fn(),
-      removeProject: vi.fn(),
-      reorder: vi.fn(),
-    });
-
-    const { container } = render(<ProjectsSection />);
-    expect(container.querySelector('[class*="verRepo"]')).toBeNull();
-  });
-
   it('grid is not rendered while loading', () => {
     mockedUseProjects.mockReturnValue({
       projects: [],

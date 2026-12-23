@@ -1,4 +1,4 @@
-import { useRef, useState, type RefObject } from 'react';
+import { useId, useRef, useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { m } from 'framer-motion';
 import { useProjects } from '../../../hooks/useProjects';
@@ -9,6 +9,8 @@ import { fadeUp, staggerContainer } from '../../../motion/variants';
 import { duration, ease, stagger, offset } from '../../../motion/tokens';
 import { resolveAssetUrl } from '../../../api/client';
 import type { Project } from '../../../types';
+import { ProjectDetail } from './ProjectDetail';
+import { hasDetail, projectLinks } from './projectInfo';
 import styles from './ProjectsSection.module.css';
 
 const VISIBLE_TECHS = 3;
@@ -20,6 +22,8 @@ function relYear(iso: string): string {
 
 function ProjectRow({ project: p, index }: { project: Project; index: number }) {
   const [techsExpanded, setTechsExpanded] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const detailId = useId();
   const firstHiddenRef = useRef<HTMLSpanElement>(null);
   const reduced = useReducedMotion();
   const hiddenCount = p.technologies.length - VISIBLE_TECHS;
@@ -32,96 +36,110 @@ function ProjectRow({ project: p, index }: { project: Project; index: number }) 
   };
 
   return (
-    // La fila era un <a> con un <button> y un <span role="link"> adentro:
-    // interactivos anidados dentro de un link, que es HTML inválido y deja a un
-    // lector de pantalla sin saber qué está activando. Ahora la fila es un
-    // contenedor y el link real es el nombre del proyecto, estirado por CSS
-    // para cubrirla entera (`.rowLink::after`). La fila entera sigue siendo
-    // clickeable y las acciones propias viven por encima del área estirada.
-    <m.div className={styles.indexRow} variants={fadeUp}>
-      <span className={styles.rowNum}>
-        {String(index + 1).padStart(2, '0')}
-      </span>
-      <div className={styles.rowName}>
-        {p.imageUrl && (
-          // La sección está debajo del fold, así que la miniatura se difiere;
-          // `decoding="async"` evita que el decodificado bloquee el hilo
-          // principal. width/height explícitos aunque el CSS ya fija 60×60:
-          // si el CSS tarda, el navegador igual reserva la caja.
-          <img
-            src={resolveAssetUrl(p.imageUrl)}
-            alt={p.imageAlt || p.name}
-            className={styles.rowThumb}
-            width={60}
-            height={60}
-            loading="lazy"
-            decoding="async"
-          />
-        )}
-        <div>
-          <span className={styles.projName}>
-            <a
-              href={p.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.rowLink}
-            >
-              {p.name}
-            </a><span className={styles.ext}> .proj</span>
-          </span>
-          <span className={styles.projDesc}>{p.description}</span>
+    <>
+      {/* La fila es un contenedor y el link es el nombre, estirado por CSS para
+          cubrirla entera (`.rowLink::after`). Las acciones propias viven por
+          encima de esa área, y el detalle afuera de la fila. */}
+      <m.div className={styles.indexRow} variants={fadeUp}>
+        <span className={styles.rowNum}>
+          {String(index + 1).padStart(2, '0')}
+        </span>
+        <div className={styles.rowName}>
+          {p.imageUrl && (
+            // La sección está debajo del fold, así que la miniatura se difiere;
+            // `decoding="async"` evita que el decodificado bloquee el hilo
+            // principal. width/height explícitos aunque el CSS ya fija 60×60:
+            // si el CSS tarda, el navegador igual reserva la caja.
+            <img
+              src={resolveAssetUrl(p.imageUrl)}
+              alt={p.imageAlt || p.name}
+              className={styles.rowThumb}
+              width={60}
+              height={60}
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+          <div>
+            <span className={styles.projName}>
+              <a
+                href={p.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.rowLink}
+              >
+                {p.name}
+              </a><span className={styles.ext}> .proj</span>
+            </span>
+            <span className={styles.projDesc}>{p.description}</span>
+            <div className={styles.projActions}>
+              {projectLinks(p).map(({ label, href }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.action}
+                  aria-label={`${label} de ${p.name} (se abre en otra pestaña)`}
+                >
+                  {label} <span aria-hidden="true">↗</span>
+                </a>
+              ))}
+              {hasDetail(p) && (
+                <button
+                  type="button"
+                  className={`${styles.action} ${detailOpen ? styles.actionOn : ''}`}
+                  onClick={() => setDetailOpen(open => !open)}
+                  aria-expanded={detailOpen}
+                  aria-controls={detailOpen ? detailId : undefined}
+                >
+                  {detailOpen ? 'Cerrar detalle' : 'Ver detalle'}
+                  <span className={styles.srOnly}> de {p.name}</span>
+                  <span aria-hidden="true"> {detailOpen ? '×' : '+'}</span>
+                </button>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
-      <div className={styles.rowTech} onMouseLeave={() => setTechsExpanded(false)}>
-        {visibleTechs.map((t, ti) => (
-          <m.span
-            key={t}
-            ref={ti === VISIBLE_TECHS ? firstHiddenRef : undefined}
-            tabIndex={ti === VISIBLE_TECHS ? -1 : undefined}
-            className={styles.techChip}
-            // Solo los chips revelados por el "+N" entran animados; los siempre
-            // visibles no deben re-animarse en cada expansión.
-            initial={ti >= VISIBLE_TECHS && !reduced
-              ? { opacity: 0, transform: `translateX(-${offset.subtle}px) scale(0.9)` }
-              : false}
-            animate={{ opacity: 1, transform: 'translateX(0px) scale(1)' }}
-            transition={{
-              duration: duration.base,
-              ease: ease.smooth,
-              delay: (ti - VISIBLE_TECHS) * stagger.base,
-            }}
-          >
-            {t}
-          </m.span>
-        ))}
-        {!techsExpanded && hiddenCount > 0 && (
-          <button
-            type="button"
-            className={styles.techMore}
-            onMouseEnter={() => setTechsExpanded(true)}
-            onClick={expandTechs}
-            aria-expanded={techsExpanded}
-            aria-label={`Mostrar ${hiddenCount} tecnología${hiddenCount === 1 ? '' : 's'} más`}
-          >
-            +{hiddenCount}
-          </button>
-        )}
-      </div>
-      <div className={styles.rowYear}>
-        <span>{relYear(p.createdAt)}</span>
-        {p.repoUrl && (
-          <a
-            href={p.repoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.verRepo}
-            aria-label={`Ver repositorio de ${p.name} (abre en nueva pestaña)`}
-          >
-            Ver repo →
-          </a>
-        )}
-      </div>
-    </m.div>
+        <div className={styles.rowTech} onMouseLeave={() => setTechsExpanded(false)}>
+          {visibleTechs.map((t, ti) => (
+            <m.span
+              key={t}
+              ref={ti === VISIBLE_TECHS ? firstHiddenRef : undefined}
+              tabIndex={ti === VISIBLE_TECHS ? -1 : undefined}
+              className={styles.techChip}
+              // Solo los chips revelados por el "+N" entran animados; los siempre
+              // visibles no deben re-animarse en cada expansión.
+              initial={ti >= VISIBLE_TECHS && !reduced
+                ? { opacity: 0, transform: `translateX(-${offset.subtle}px) scale(0.9)` }
+                : false}
+              animate={{ opacity: 1, transform: 'translateX(0px) scale(1)' }}
+              transition={{
+                duration: duration.base,
+                ease: ease.smooth,
+                delay: (ti - VISIBLE_TECHS) * stagger.base,
+              }}
+            >
+              {t}
+            </m.span>
+          ))}
+          {!techsExpanded && hiddenCount > 0 && (
+            <button
+              type="button"
+              className={styles.techMore}
+              onMouseEnter={() => setTechsExpanded(true)}
+              onClick={expandTechs}
+              aria-expanded={techsExpanded}
+              aria-label={`Mostrar ${hiddenCount} tecnología${hiddenCount === 1 ? '' : 's'} más`}
+            >
+              +{hiddenCount}
+            </button>
+          )}
+        </div>
+        <span className={styles.rowYear}>{relYear(p.createdAt)}</span>
+      </m.div>
+      {detailOpen && <ProjectDetail project={p} id={detailId} />}
+    </>
   );
 }
 

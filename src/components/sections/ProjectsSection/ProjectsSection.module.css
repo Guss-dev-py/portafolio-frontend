@@ -101,8 +101,8 @@
   position: relative;
   display: grid;
   grid-template-columns: 80px 1fr 280px 100px;
-  align-items: center;
-  padding: 16px 16px;
+  align-items: start;
+  padding: 20px 16px;
   border-bottom: 1px solid var(--hairline);
   text-decoration: none;
   color: var(--ink);
@@ -129,7 +129,7 @@
 
 /* Las acciones de la fila van por encima del área estirada del link. */
 .techMore,
-.verRepo {
+.projActions {
   position: relative;
   z-index: 2;
 }
@@ -160,10 +160,6 @@
   .indexRow:hover .rowNum {
     color: var(--accent);
   }
-
-  .indexRow:hover .verRepo {
-    opacity: 1;
-  }
 }
 
 .rowNum {
@@ -178,7 +174,7 @@
 .rowName {
   display: flex;
   flex-direction: row;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
   padding-right: 16px;
 }
@@ -269,34 +265,63 @@
   }
 }
 
-.rowYear {
+.projActions {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 8px;
+  /* Que el hueco entre los botones no abra el sitio. */
+  width: fit-content;
+  margin-top: 8px;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6ch;
+  padding: 10px 12px;
+  border: 1px solid var(--ink);
+  background: none;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--t-base), color var(--t-base), transform var(--t-press);
+}
+
+.actionOn {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.action:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .action:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.rowYear {
   font-family: var(--mono);
   font-size: var(--fs-12);
   color: var(--ink-mute);
-  align-items: flex-start;
-}
-
-.verRepo {
-  font-size: var(--fs-11);
-  color: var(--accent);
-  opacity: 0;
-  transition: opacity var(--t-base);
-  cursor: pointer;
-}
-
-.verRepo:hover {
-  text-decoration: underline;
-}
-
-/* Un elemento focusable no puede estar invisible: con `opacity: 0` el anillo de
-   foco se pintaba sobre la nada y el usuario de teclado veía desaparecer el
-   foco. Se revela al enfocarlo o al enfocar cualquier cosa de la fila. */
-.verRepo:focus-visible,
-.indexRow:focus-within .verRepo {
-  opacity: 1;
 }
 
 /* Footer */
@@ -329,13 +354,6 @@
   text-decoration-thickness: 2px;
 }
 
-/* En táctil no hay hover que revele "Ver repo": mostrarlo siempre */
-@media (hover: none) {
-  .verRepo {
-    opacity: 1;
-  }
-}
-
 @media (max-width: 900px) {
   .section {
     padding: 48px 20px;
@@ -349,12 +367,8 @@
   .indexHeader span:nth-child(4) {
     display: none;
   }
-  /* Año + "Ver repo" pasan a una fila propia debajo del nombre */
   .rowYear {
     grid-column: 2 / -1;
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
     margin-top: 8px;
   }
   .sectionHead {
@@ -471,10 +485,10 @@
   }
 }
 
-/* Áreas táctiles: medidas 69,6×16,5 (verRepo), 99×33 (githubLink),
-   110×32 (retryBtn) y 334×41 (fallback a GitHub del estado de error). */
+/* Áreas táctiles: medidas 99×33 (githubLink), 110×32 (retryBtn) y 334×41
+   (fallback a GitHub del estado de error). */
 @media (pointer: coarse) {
-  .verRepo,
+  .action,
   .githubLink,
   .retryBtn,
   .emptyHint a {
@@ -485,8 +499,7 @@
 }
 
 /* Press en los links de acción de la sección */
-.githubLink:active,
-.verRepo:active {
+.githubLink:active {
   color: var(--accent);
   text-decoration-thickness: 2px;
 }
