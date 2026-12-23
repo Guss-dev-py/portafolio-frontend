@@ -123,8 +123,7 @@ export function useReorderDrag({ count, enabled, onCommit }: Options) {
     // El destino es el que el usuario está viendo: el hueco ya está abierto ahí.
     //
     // Acá NO se proyecta momentum, y es deliberado. La proyección de Apple
-    // (`project()` en gesture.ts) sirve para sheets y scroll, donde no hay
-    // indicación previa de dónde va a caer. En un reordenamiento sí la hay —
+    // sirve para sheets y scroll, donde no hay indicación previa de dónde va a caer. En un reordenamiento sí la hay —
     // el hueco abierto — y proyectar contradice lo que el usuario ve: medido,
     // un arrastre de una fila a ~200 px/s sumaba ~104 px y saltaba tres
     // posiciones. Que el resultado coincida con el feedback importa más que

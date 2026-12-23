@@ -49,12 +49,6 @@ export const gestureSpring = {
 export const gesture = {
   /** Histéresis: px de movimiento antes de comprometerse a una dirección */
   threshold: 10,
-  /** Tasa de desaceleración para proyectar momentum (0.998 ≈ scroll normal) */
-  decelerationRate: 0.998,
-  /** Constante de rubber-banding en los bordes */
-  rubberband: 0.55,
-  /** Muestras de posición que se guardan para calcular velocidad de suelta */
-  velocitySamples: 5,
 } as const;
 
 // ── Stagger ──────────────────────────────────────────────────────
