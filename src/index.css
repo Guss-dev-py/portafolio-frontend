@@ -66,6 +66,8 @@
   --fs-10: 10px; --fs-11: 11px; --fs-12: 12px; --fs-13: 13px; --fs-14: 14px;
   --fs-16: 16px; --fs-22: 22px; --fs-28: 28px; --fs-32: 32px; --fs-36: 36px;
   --fs-56: 56px;
+  /* Piso de los campos: por debajo de 16px el iPhone hace zoom al enfocarlos. */
+  --fs-field-min: 0px;
   --fs-name-terminal: clamp(48px, 7.5vw, 116px);
   --lh-tight: 1.05; --lh-snug: 1.25; --lh-base: 1.5; --lh-loose: 1.65;
   --ls-tight: -0.045em; --ls-normal: 0; --ls-wide: 0.08em; --ls-wider: 0.14em;
@@ -99,6 +101,9 @@
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
   font-feature-settings: 'calt' 0, 'liga' 0;
+}
+@media (pointer: coarse) {
+  :root { --fs-field-min: 16px; }
 }
 
 /* ── Modo oscuro: el mismo papel, impreso en negativo ─────────────────
