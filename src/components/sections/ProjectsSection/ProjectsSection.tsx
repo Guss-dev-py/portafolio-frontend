@@ -1,4 +1,5 @@
-import { useState, type RefObject } from 'react';
+import { useRef, useState, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
 import { m } from 'framer-motion';
 import { useProjects } from '../../../hooks/useProjects';
 import { useProjectsJsonLd } from '../../../hooks/useProjectsJsonLd';
@@ -19,9 +20,16 @@ function relYear(iso: string): string {
 
 function ProjectRow({ project: p, index }: { project: Project; index: number }) {
   const [techsExpanded, setTechsExpanded] = useState(false);
+  const firstHiddenRef = useRef<HTMLSpanElement>(null);
   const reduced = useReducedMotion();
   const hiddenCount = p.technologies.length - VISIBLE_TECHS;
   const visibleTechs = techsExpanded ? p.technologies : p.technologies.slice(0, VISIBLE_TECHS);
+
+  // El botón desaparece al desplegar: sin esto el foco se cae al body.
+  const expandTechs = () => {
+    flushSync(() => setTechsExpanded(true));
+    firstHiddenRef.current?.focus({ preventScroll: true });
+  };
 
   return (
     // La fila era un <a> con un <button> y un <span role="link"> adentro:
@@ -68,6 +76,8 @@ function ProjectRow({ project: p, index }: { project: Project; index: number }) 
         {visibleTechs.map((t, ti) => (
           <m.span
             key={t}
+            ref={ti === VISIBLE_TECHS ? firstHiddenRef : undefined}
+            tabIndex={ti === VISIBLE_TECHS ? -1 : undefined}
             className={styles.techChip}
             // Solo los chips revelados por el "+N" entran animados; los siempre
             // visibles no deben re-animarse en cada expansión.
@@ -89,7 +99,7 @@ function ProjectRow({ project: p, index }: { project: Project; index: number }) 
             type="button"
             className={styles.techMore}
             onMouseEnter={() => setTechsExpanded(true)}
-            onClick={() => setTechsExpanded(true)}
+            onClick={expandTechs}
             aria-expanded={techsExpanded}
             aria-label={`Mostrar ${hiddenCount} tecnología${hiddenCount === 1 ? '' : 's'} más`}
           >
@@ -209,11 +219,10 @@ export function ProjectsSection() {
       )}
 
       <div className={styles.listFooter}>
-        {/* Decía "REGISTRO(S)". El plural con paréntesis es de formulario de
-            papel, no de una pieza editorial que cuida la tipografía. */}
         <span>
-          ─── FIN DEL LISTADO · {projects.length}{' '}
-          {projects.length === 1 ? 'REGISTRO' : 'REGISTROS'} ───
+          {projects.length > 0 && (
+            <>─── FIN DEL LISTADO · {projects.length} {projects.length === 1 ? 'REGISTRO' : 'REGISTROS'} ───</>
+          )}
         </span>
         <a
           href="https://github.com/Guss-dev-py"
