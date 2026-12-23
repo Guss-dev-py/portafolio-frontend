@@ -52,3 +52,16 @@ describe('apiClient — sesión deslizante', () => {
     expect(localStorage.getItem('token')).toBe('viejo');
   });
 });
+
+describe('apiClient — pedidos sin sesión', () => {
+  it('no mandan el token ni cierran la sesión guardada si dan 401', async () => {
+    localStorage.setItem('token', 'vigente');
+    const spy = vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: 'Credenciales inválidas' }), { status: 401 }));
+    vi.stubGlobal('fetch', spy);
+
+    await expect(apiClient('/api/auth/login', { method: 'POST', anonymous: true })).rejects.toThrow('Credenciales inválidas');
+
+    expect(spy.mock.calls[0][1].headers).not.toHaveProperty('Authorization');
+    expect(localStorage.getItem('token')).toBe('vigente');
+  });
+});

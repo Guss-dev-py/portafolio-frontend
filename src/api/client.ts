@@ -81,11 +81,16 @@ function endExpiredSession(sentToken: string) {
   window.dispatchEvent(new Event(SESSION_EXPIRED));
 }
 
+interface ApiOptions extends RequestInit {
+  /** Sin token: un 401 de este pedido no dice nada de la sesión guardada. */
+  anonymous?: boolean;
+}
+
 export async function apiClient<T>(
   path: string,
-  options: RequestInit = {},
+  { anonymous = false, ...options }: ApiOptions = {},
 ): Promise<T> {
-  const token = localStorage.getItem("token");
+  const token = anonymous ? null : localStorage.getItem("token");
   // Con FormData el navegador pone el Content-Type, que lleva el separador.
   const isForm = options.body instanceof FormData;
   const headers: HeadersInit = {

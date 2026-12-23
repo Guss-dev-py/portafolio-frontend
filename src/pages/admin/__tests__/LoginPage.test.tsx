@@ -87,6 +87,7 @@ describe('LoginPage', () => {
     expect(localStorage.getItem('token')).toBe('jwt-token-123');
     expect(mockedApiClient).toHaveBeenCalledWith('/api/auth/login', {
       method: 'POST',
+      anonymous: true,
       body: JSON.stringify({ username: 'admin', password: 'secret' }),
     });
   });

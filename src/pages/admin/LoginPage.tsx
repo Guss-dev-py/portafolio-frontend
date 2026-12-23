@@ -31,6 +31,7 @@ export function LoginPage() {
     try {
       const data = await apiClient<LoginResponse>('/api/auth/login', {
         method: 'POST',
+        anonymous: true,
         body: JSON.stringify({ username, password }),
       });
       localStorage.setItem('token', data.token);
