@@ -103,7 +103,6 @@ describe('CommandPalette', () => {
     fireEvent.keyDown(input, { key: 'Enter' });
 
     expect(requestOpenCreate).toHaveBeenCalled();
-    expect(mockNavigate).toHaveBeenCalledWith('/admin/projects');
   });
 
   it('Escape cierra la paleta', () => {

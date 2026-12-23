@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAdminContext } from './adminContext';
+import { endSession } from './endSession';
 import styles from './CommandPalette.module.css';
 
 interface PaletteItem {
@@ -33,19 +34,14 @@ export function CommandPalette({ open, onClose }: Props) {
         id: 'new-project',
         label: 'Nuevo proyecto',
         hint: 'n',
-        run: () => {
-          navigate('/admin/projects');
-          // El handler se registra cuando ProjectsPage monta
-          setTimeout(() => requestOpenCreate(), 80);
-          requestOpenCreate();
-        },
+        run: requestOpenCreate,
       },
       {
         id: 'logout',
         label: 'Cerrar sesión',
         hint: '',
         run: () => {
-          localStorage.removeItem('token');
+          endSession();
           navigate('/admin/login');
         },
       },

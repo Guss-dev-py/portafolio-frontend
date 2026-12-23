@@ -9,6 +9,9 @@ import { AdminContext } from './adminContext';
 import { AdminThemeToggle } from './AdminThemeToggle';
 import { CommandPalette } from './CommandPalette';
 import { useUnreadTitle } from '../../hooks/useUnreadTitle';
+import { ADMIN_BASE } from '../../config/adminRoutes';
+import { endSession } from './endSession';
+import { useAdminShortcuts } from './useAdminShortcuts';
 import styles from './AdminLayout.module.css';
 
 interface HealthState {
@@ -54,14 +57,25 @@ export function AdminLayout() {
   const [startTime] = useState(() => Date.now());
   const searchRef = useRef<HTMLInputElement | null>(null);
   const openCreateRef = useRef<(() => void) | null>(null);
+  const createPending = useRef(false);
 
   const setOpenCreateHandler = useCallback((fn: (() => void) | null) => {
     openCreateRef.current = fn;
+    if (fn && createPending.current) {
+      createPending.current = false;
+      fn();
+    }
   }, []);
 
+  /** Desde otra página, el formulario se abre cuando la de proyectos esté lista. */
   const requestOpenCreate = useCallback(() => {
-    if (openCreateRef.current) openCreateRef.current();
-  }, []);
+    if (openCreateRef.current) {
+      openCreateRef.current();
+      return;
+    }
+    createPending.current = true;
+    navigate(`${ADMIN_BASE}/projects`);
+  }, [navigate]);
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
@@ -80,61 +94,18 @@ export function AdminLayout() {
     return () => { cancelled = true; clearInterval(id); };
   }, []);
 
-  useEffect(() => {
-    let leaderMode = false;
-    let leaderTimer: ReturnType<typeof setTimeout> | null = null;
-
-    const handler = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement).tagName;
-      const isInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-
-      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-        e.preventDefault();
-        setPaletteOpen(true);
-        return;
-      }
-
-      if (e.key === 'Escape') {
-        leaderMode = false;
-        return;
-      }
-
-      if (leaderMode) {
-        if (e.key === 'p') { navigate('/admin/projects'); leaderMode = false; }
-        if (e.key === 'm') { navigate('/admin/messages'); leaderMode = false; }
-        if (e.key === 's') { navigate('/admin/settings'); leaderMode = false; }
-        if (e.key === 'l') { navigate('/admin/logs'); leaderMode = false; }
-        if (leaderTimer) clearTimeout(leaderTimer);
-        return;
-      }
-
-      if (isInput) return;
-
-      if (e.key === '/') {
-        e.preventDefault();
-        navigate('/admin/projects');
-        setTimeout(() => searchRef.current?.focus(), 80);
-        return;
-      }
-
-      if (e.key === 'n') {
-        requestOpenCreate();
-        return;
-      }
-
-      if (e.key === 'g') {
-        leaderMode = true;
-        leaderTimer = setTimeout(() => { leaderMode = false; }, 1200);
-        return;
-      }
-    };
-
-    document.addEventListener('keydown', handler);
-    return () => document.removeEventListener('keydown', handler);
-  }, [navigate, requestOpenCreate]);
+  useAdminShortcuts({
+    goTo: page => navigate(`${ADMIN_BASE}/${page}`),
+    focusSearch: () => {
+      navigate(`${ADMIN_BASE}/projects`);
+      setTimeout(() => searchRef.current?.focus(), 80);
+    },
+    createProject: requestOpenCreate,
+    openPalette: () => setPaletteOpen(true),
+  });
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
+    endSession();
     navigate('/admin/login');
   };
 
@@ -225,6 +196,11 @@ export function AdminLayout() {
                 <kbd className={styles.kbd}>g</kbd>
                 <kbd className={styles.kbd}>m</kbd>
                 <span>ir a mensajes</span>
+              </div>
+              <div className={styles.kbdRow}>
+                <kbd className={styles.kbd}>g</kbd>
+                <kbd className={styles.kbd}>l</kbd>
+                <span>ir a logs</span>
               </div>
               <div className={styles.kbdRow}>
                 <kbd className={styles.kbd}>g</kbd>
