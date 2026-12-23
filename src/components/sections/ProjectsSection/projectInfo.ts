@@ -1,14 +1,24 @@
 import type { Project } from '../../../types';
 
-const isRepo = (url: string) => /^https?:\/\/(www\.)?(github|gitlab)\.com\//.test(url);
+const REPO = /^https?:\/\/(?:www\.)?(?:github|gitlab)\.com\/[^/]+\/([^/?#]+)/;
+const repoName = (url: string) => REPO.exec(url)?.[1].replace(/\.git$/, '');
 
-/** Los enlaces de un proyecto: hay proyectos cuya dirección ya es el repositorio. */
+/**
+ * Los enlaces de un proyecto. La dirección puede ser un sitio o ya el
+ * repositorio; si son dos repositorios, cada botón dice cuál es.
+ */
 export function projectLinks({ url, repoUrl }: Project): { label: string; href: string }[] {
-  const site = url !== repoUrl && !isRepo(url) ? url : '';
-  const code = repoUrl || (isRepo(url) ? url : '');
+  const urlRepo = repoName(url);
+  if (urlRepo && repoUrl && repoUrl !== url) {
+    return [
+      { label: `Ver ${urlRepo}`, href: url },
+      { label: `Ver ${repoName(repoUrl) ?? 'el código'}`, href: repoUrl },
+    ];
+  }
+  if (urlRepo) return [{ label: 'Ver el código', href: url }];
   return [
-    ...(site ? [{ label: 'Ver el sitio', href: site }] : []),
-    ...(code ? [{ label: 'Ver el código', href: code }] : []),
+    { label: 'Ver el sitio', href: url },
+    ...(repoUrl ? [{ label: 'Ver el código', href: repoUrl }] : []),
   ];
 }
 

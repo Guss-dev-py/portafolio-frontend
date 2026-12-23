@@ -43,6 +43,12 @@ describe('acciones', () => {
     expect(link(/Ver el sitio/)).toBeNull();
     expect(screen.getAllByRole('link', { name: /^Ver el código de Uno/ })).toHaveLength(1);
   });
+
+  it('con dos repositorios distintos nombra a cada uno', () => {
+    show(project({ url: 'https://github.com/x/uno-front/', repoUrl: 'https://github.com/x/uno-back.git' }));
+    expect(link(/^Ver uno-front de Uno/)).toHaveAttribute('href', 'https://github.com/x/uno-front/');
+    expect(link(/^Ver uno-back de Uno/)).toHaveAttribute('href', 'https://github.com/x/uno-back.git');
+  });
 });
 
 describe('detalle', () => {
