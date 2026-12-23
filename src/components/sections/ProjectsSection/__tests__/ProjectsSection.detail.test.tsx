@@ -49,6 +49,17 @@ describe('acciones', () => {
     expect(link(/^Ver uno-front de Uno/)).toHaveAttribute('href', 'https://github.com/x/uno-front/');
     expect(link(/^Ver uno-back de Uno/)).toHaveAttribute('href', 'https://github.com/x/uno-back.git');
   });
+
+  it('el mismo repositorio escrito de dos formas es un solo botón', () => {
+    show(project({ url: 'https://github.com/x/uno/', repoUrl: 'https://www.github.com/X/Uno.git' }));
+    expect(screen.getAllByRole('link', { name: /^Ver el código de Uno/ })).toHaveLength(1);
+  });
+
+  it('dos repositorios con el mismo nombre se distinguen por su dueño', () => {
+    show(project({ url: 'https://github.com/ana/uno', repoUrl: 'https://github.com/beto/uno' }));
+    expect(link(/^Ver ana\/uno de Uno/)).toHaveAttribute('href', 'https://github.com/ana/uno');
+    expect(link(/^Ver beto\/uno de Uno/)).toHaveAttribute('href', 'https://github.com/beto/uno');
+  });
 });
 
 describe('detalle', () => {

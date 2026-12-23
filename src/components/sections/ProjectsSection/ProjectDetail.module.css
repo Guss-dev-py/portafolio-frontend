@@ -49,6 +49,7 @@
 }
 
 .shots figcaption {
+  overflow-wrap: anywhere;
   margin-top: 8px;
   font-family: var(--mono);
   font-size: var(--fs-12);
@@ -75,6 +76,7 @@
 
 .text p,
 .text li {
+  overflow-wrap: anywhere;
   max-width: 62ch;
   margin: 0;
   font-family: var(--serif);

@@ -75,7 +75,7 @@ function ProjectRow({ project: p, index }: { project: Project; index: number }) 
             <div className={styles.projActions}>
               {projectLinks(p).map(({ label, href }) => (
                 <a
-                  key={label}
+                  key={href}
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
