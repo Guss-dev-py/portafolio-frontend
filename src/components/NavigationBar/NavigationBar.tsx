@@ -10,6 +10,9 @@ const NAV_LINKS = [
   { id: 'contacto',  num: '03', label: 'Contacto' },
 ];
 
+/** El corte donde el CSS cambia el botón de menú por los enlaces. */
+const DESKTOP = '(min-width: 801px)';
+
 const NAV_LINKS_REV = [...NAV_LINKS].reverse();
 
 function getActiveSection(): string {
@@ -37,6 +40,13 @@ export function NavigationBar() {
   const hamburgerRef = useRef<HTMLButtonElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
 
+  /** El foco vuelve al botón solo si la persona cerró el menú, no si eligió una sección. */
+  const returnFocusRef = useRef(false);
+  const closeMenu = (returnFocus: boolean) => {
+    returnFocusRef.current = returnFocus;
+    setMenuOpen(false);
+  };
+
   useEffect(() => {
     let rafPending = false;
     const onScroll = () => {
@@ -54,19 +64,25 @@ export function NavigationBar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const wasOpenRef = useRef(false);
+  // En el ancho de escritorio no hay botón para cerrarlo (girar una tablet).
+  useEffect(() => {
+    if (!menuOpen) return;
+    const desktop = window.matchMedia(DESKTOP);
+    const onChange = (e: { matches: boolean }) => { if (e.matches) closeMenu(false); };
+    desktop.addEventListener('change', onChange);
+    return () => desktop.removeEventListener('change', onChange);
+  }, [menuOpen]);
+
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : '';
     if (menuOpen) {
       const firstLink = mobileMenuRef.current?.querySelector<HTMLElement>('a');
       firstLink?.focus();
-    } else if (wasOpenRef.current) {
-      // Solo devolver el foco al hamburger al CERRAR el menú;
-      // en el primer render robaría el foco de la página.
+    } else if (returnFocusRef.current) {
       hamburgerRef.current?.focus();
     }
-    wasOpenRef.current = menuOpen;
+    returnFocusRef.current = false;
     return () => { document.body.style.overflow = ''; };
   }, [menuOpen]);
 
@@ -75,7 +91,7 @@ export function NavigationBar() {
     if (!menuOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setMenuOpen(false);
+        closeMenu(true);
         return;
       }
       if (e.key !== 'Tab') return;
@@ -93,11 +109,6 @@ export function NavigationBar() {
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [menuOpen]);
-
-  const handleNavClick = (id: string) => {
-    setMenuOpen(false);
-    scrollToSection(id);
-  };
 
   return (
     <>
@@ -120,7 +131,6 @@ export function NavigationBar() {
               key={id}
               href={`#${id}`}
               className={active === id ? styles.activeLink : ''}
-              onClick={e => { e.preventDefault(); scrollToSection(id); }}
             >
               <span className={styles.num}>{num}</span>{label}
             </a>
@@ -158,7 +168,7 @@ export function NavigationBar() {
             aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
-            onClick={() => setMenuOpen(v => !v)}
+            onClick={() => (menuOpen ? closeMenu(true) : setMenuOpen(true))}
           >
             <span />
             <span />
@@ -180,7 +190,7 @@ export function NavigationBar() {
             key={id}
             href={`#${id}`}
             className={`${styles.mobileLink} ${active === id ? styles.activeMobileLink : ''}`}
-            onClick={e => { e.preventDefault(); handleNavClick(id); }}
+            onClick={() => closeMenu(false)}
           >
             <span className={styles.num}>{num}</span>{label}
           </a>
