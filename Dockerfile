@@ -40,6 +40,7 @@ COPY --from=builder /app/dist /usr/share/nginx/html
 # Plantilla de nginx: el entrypoint oficial corre envsubst sobre los .template
 # de /etc/nginx/templates antes de arrancar. Acá se sustituye ${BACKEND_PORT}.
 COPY nginx.conf /etc/nginx/templates/default.conf.template
+COPY nginx-headers.conf /etc/nginx/snippets/headers.conf
 
 # Puerto del backend al que apunta el proxy_pass — se sobreescribe desde el compose
 ENV BACKEND_PORT=3001

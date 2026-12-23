@@ -14,6 +14,7 @@ Se escribieron entre el 2026-07-29 y el 2026-07-30, cuando el proyecto era un mo
 | [0009](0009-code-splitting-en-el-limite-del-admin.md) | El code splitting corta en el límite del admin | aceptada |
 | [0010](0010-app-shell-para-crawlers-sin-javascript.md) | Un app shell en el HTML para los crawlers que no ejecutan JavaScript | aceptada, con revisión declarada |
 | [0011](0011-targets-tactiles-en-una-tabla-densa.md) | Los targets crecen sin aflojar la densidad de la tabla | aceptada, con revisión declarada |
+| [0014](0014-token-en-localstorage-con-csp.md) | El token del panel sigue en `localStorage`, con una CSP estricta | aceptada, con condición de reevaluación |
 
 ## Cómo agregar uno
 
