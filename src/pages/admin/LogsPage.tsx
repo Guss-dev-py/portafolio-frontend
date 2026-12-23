@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { getLogs, type AuditEntry } from '../../api/logs';
 import { relDateHours } from '../../utils/date';
-import styles from './admin.module.css';
+import shared from './admin.module.css';
+import styles from './logs.module.css';
 
 const ACTION_LABEL: Record<string, string> = {
   login_ok: '◆ Login exitoso',
@@ -39,21 +40,21 @@ export default function LogsPage() {
     // no puede desplazarla (WCAG 2.1.1). Las demás páginas se recorren con sus
     // botones y no necesitan la parada extra.
     <div
-      className={styles.page}
+      className={shared.page}
       tabIndex={0}
       role="region"
       aria-label="Registro de actividad"
     >
-      <div className={styles.pageHeader}>
-        <div className={styles.crumbs}>admin / logs</div>
-        <h1 className={styles.pageTitle}>Logs</h1>
+      <div className={shared.pageHeader}>
+        <div className={shared.crumbs}>admin / logs</div>
+        <h1 className={shared.pageTitle}>Logs</h1>
       </div>
 
       {loading && <p className={styles.loadingText}>Leyendo registro...</p>}
-      {error && <p className={styles.errorText}>Error: {error}</p>}
+      {error && <p className={shared.errorText}>Error: {error}</p>}
 
       {!loading && !error && entries.length === 0 && (
-        <div className={styles.empty}>Sin actividad registrada todavía.</div>
+        <div className={shared.empty}>Sin actividad registrada todavía.</div>
       )}
 
       {!loading && !error && entries.length > 0 && (

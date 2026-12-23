@@ -1,5 +1,6 @@
 import { useProjectsPage } from './projectsContext';
-import styles from '../admin.module.css';
+import shared from '../admin.module.css';
+import styles from './projects.module.css';
 
 /**
  * Primera celda de la fila. Sin orden manual es sólo el número; con orden
@@ -14,13 +15,13 @@ export function ReorderControls({ index, projectName }: { index: number; project
   const { filters, drag } = useProjectsPage();
 
   if (!filters.canDrag) {
-    return <span className={styles.rowIndex}>{String(index + 1).padStart(2, '0')}</span>;
+    return <span className={shared.rowIndex}>{String(index + 1).padStart(2, '0')}</span>;
   }
 
   return (
     <button
       type="button"
-      className={`${styles.rowIndex} ${styles.dragHandle}`}
+      className={`${shared.rowIndex} ${styles.dragHandle}`}
       onPointerDown={drag.onPointerDown(index)}
       onKeyDown={drag.onKeyDown(index)}
       aria-label={`Reordenar ${projectName}: arrastrar, o flechas arriba y abajo`}

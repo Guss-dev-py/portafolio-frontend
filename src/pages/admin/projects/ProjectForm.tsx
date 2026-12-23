@@ -3,7 +3,8 @@ import { FORM_HEADING_ID, LIMITS } from './projectForm';
 import { ProjectFormPreview } from './ProjectFormPreview';
 import { ProjectScreenshots } from './ProjectScreenshots';
 import { useProjectsPage } from './projectsContext';
-import styles from '../admin.module.css';
+import shared from '../admin.module.css';
+import styles from './projects.module.css';
 
 export function ProjectForm() {
   const { form } = useProjectsPage();
@@ -101,10 +102,10 @@ export function ProjectForm() {
         <ProjectFormPreview />
 
         <div className={styles.formActions}>
-          <button type="submit" className={styles.btnPrimary} disabled={submitting || uploading}>
+          <button type="submit" className={shared.btnPrimary} disabled={submitting || uploading}>
             {submitting ? 'Guardando...' : uploading ? 'Subiendo imagen...' : editing ? '↵ Guardar cambios' : '↵ Crear proyecto'}
           </button>
-          <button type="button" className={styles.btnGhost} onClick={cancel}>
+          <button type="button" className={shared.btnGhost} onClick={cancel}>
             Cancelar
           </button>
         </div>

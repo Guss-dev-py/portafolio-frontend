@@ -1,6 +1,6 @@
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import { fieldId } from './projectForm';
-import styles from '../admin.module.css';
+import styles from './projects.module.css';
 
 interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value' | 'name'> {
   /** Clave del campo; es la misma con la que llega su error. */

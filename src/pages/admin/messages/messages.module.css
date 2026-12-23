@@ -1,0 +1,400 @@
+.statAccent {
+  color: var(--accent);
+}
+
+.statsStripWide {
+  --stats-cols: 5;
+}
+
+.sparkRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 22px;
+  margin-top: 3px;
+}
+
+.sparkBar {
+  flex: 1;
+  min-height: 2px;
+  background: var(--hairline);
+}
+
+.sparkBarFilled {
+  background: var(--ink);
+}
+
+/* Medía 14×14 y el mínimo de WCAG 2.5.8 es 24×24. El tamaño estaba puesto por
+   CSS, así que la excepción de "control del navegador" no aplicaba.
+   Un checkbox nativo no puede separar su caja visual de su caja de toque sin
+   reimplementarlo con `appearance: none`, así que crece el control. En una fila
+   de 66px de alto no aprieta nada. Ver ADR 0011. */
+.rowCheck {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+.btnDangerSm {
+  background: transparent;
+  border: none;
+  color: var(--ink-mute);
+  font-size: var(--fs-12);
+  cursor: pointer;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 2px 6px;
+  transition: color var(--t-base);
+}
+
+.btnDangerSm:hover {
+  color: var(--danger);
+}
+.detailPane:focus,
+.msgTable:focus {
+  outline: none;
+}
+
+/* ── Messages layout ─────────────────────────────────────────── */
+.messagesLayout {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 0;
+  border: 1px solid var(--hairline);
+  border-top: none;
+  min-height: 400px;
+}
+
+.msgTable {
+  border-right: 1px solid var(--hairline);
+  overflow-y: auto;
+}
+
+.msgRow {
+  --msg-check: 24px;
+  --msg-x: 32px;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--msg-check) 40px 16px 1fr 1.2fr 100px 90px var(--msg-x);
+  align-items: center;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--hairline);
+  gap: 8px;
+  font-size: var(--fs-12);
+  transition: background var(--t-base);
+}
+
+.msgRow:last-child {
+  border-bottom: none;
+}
+
+.msgHead {
+  background: var(--bg-1);
+  font-size: var(--fs-10);
+  color: var(--ink-mute);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wider);
+  cursor: default;
+}
+
+.msgRow:not(.msgHead):hover {
+  background: var(--bg-1);
+}
+
+.msgRow.selectedRow,
+.msgRow.selectedRow:hover {
+  background: var(--bg-2);
+}
+
+/* Sobre --bg-2 el gris tenue da 3,9:1. */
+.selectedRow,
+.detailHead {
+  --ink-mute: var(--ink-dim);
+}
+
+.selectedRow .pillUnread,
+.detailHead .pillUnread {
+  background: transparent;
+}
+
+/* El nombre es el botón; `::after` lleva su área a toda la fila. La casilla y
+   la ✕ quedan por encima. */
+.msgOpen {
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.msgOpen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.msgOpen:focus-visible {
+  outline: none;
+}
+
+.msgOpen:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.msgRow .rowCheck,
+.msgRow .btnDangerSm {
+  position: relative;
+  z-index: 2;
+}
+
+.unreadRow .msgOpen {
+  font-weight: 700;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.statusDot {
+  font-size: 8px;
+  text-align: center;
+}
+.statusDotUnread { color: var(--accent); }
+.statusDotRead   { color: var(--ink-mute); }
+
+.msgEmail {
+  color: var(--ink-mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-11);
+}
+
+.msgDate {
+  color: var(--ink-mute);
+  font-size: var(--fs-11);
+  white-space: nowrap;
+}
+
+.statusPill {
+  font-size: var(--fs-10);
+  padding: 2px 8px;
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wide);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pillUnread {
+  background: rgba(193,39,45,0.1);
+  color: var(--accent-text);
+  border: 1px solid rgba(193,39,45,0.3);
+}
+
+.pillRead {
+  background: transparent;
+  color: var(--ink-mute);
+  border: 1px solid var(--hairline);
+}
+
+/* Solo donde el detalle queda debajo de la lista */
+.backToList {
+  display: none;
+  padding: 10px 16px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--fs-12);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* Detail pane */
+.detailPane {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: var(--bg-1);
+}
+
+.detailHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--bg-2);
+  font-size: var(--fs-11);
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wide);
+}
+
+.detailMeta {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.metaRow {
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: var(--fs-12);
+}
+
+.metaKey {
+  color: var(--ink-mute);
+  text-transform: uppercase;
+  font-size: var(--fs-10);
+  letter-spacing: var(--ls-wide);
+  align-self: center;
+}
+
+.metaVal,
+.metaLink {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.metaVal {
+  color: var(--ink);
+}
+
+.metaLink {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.metaLink:hover {
+  color: var(--accent);
+}
+
+.detailDivider {
+  padding: 10px 16px;
+  font-size: var(--fs-10);
+  color: var(--ink-mute);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wide);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.detailBody {
+  padding: 16px;
+  font-family: var(--mono);
+  font-size: var(--fs-13);
+  color: var(--ink-dim);
+  line-height: var(--lh-loose);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+
+.detailActions {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--hairline);
+  flex-wrap: wrap;
+}
+
+.emptyDetail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  height: 100%;
+  min-height: 200px;
+  padding: 24px;
+  color: var(--ink-mute);
+  font-size: var(--fs-12);
+}
+
+/* El panel mide ~420px: sin tope, la frase ocupa todo el ancho y queda
+   recostada contra el borde izquierdo. */
+.emptyDetail p {
+  margin: 0;
+  max-width: 38ch;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.asciiEnv {
+  font-family: var(--mono);
+  font-size: var(--fs-12);
+  color: var(--ink-mute);
+  margin: 0;
+  /* Con 1.5 los ║ de las tres líneas quedan separados por un hueco. */
+  line-height: 1.2;
+}
+
+.confirmSnippet {
+  margin-top: 8px;
+  font-size: var(--fs-12);
+  color: var(--ink-mute);
+}
+
+@media (max-width: 900px) {
+
+  .messagesLayout {
+    grid-template-columns: 1fr;
+  }
+
+  /* El encabezado oculta las mismas dos celdas que las filas. */
+  .msgRow {
+    grid-template-columns: var(--msg-check) 28px 12px minmax(0, 1fr) 84px var(--msg-x);
+  }
+  .msgEmail,
+  .msgDate,
+  .msgHead > :nth-child(5),
+  .msgHead > :nth-child(6) { display: none; }
+
+  .msgTable { border-right: none; }
+
+  .backToList { display: block; }
+}
+
+/* ── Punteros gruesos: el dedo no tiene la precisión del mouse ──────────
+   El sitio público ya resolvió esto así en el bloque FIX (44×44 en
+   `pointer: coarse`, densidad alta en desktop). El admin nunca lo había
+   recibido. La retícula de escritorio no se toca: la regla sólo entra donde
+   el dispositivo declara un puntero grueso. Ver ADR 0011. */
+@media (pointer: coarse) {
+  .rowCheck {
+    width: 32px;
+    height: 32px;
+  }
+
+  .msgRow {
+    --msg-check: 32px;
+    --msg-x: 44px;
+  }
+
+  .btnDangerSm { min-width: 44px; }
+
+  .backToList { min-height: 44px; }
+
+  .btnDangerSm {
+    min-height: 44px;
+  }
+}

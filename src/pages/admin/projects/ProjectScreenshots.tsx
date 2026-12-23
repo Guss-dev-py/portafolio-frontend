@@ -3,7 +3,8 @@ import type { Screenshot } from '../../../types';
 import { ProjectField } from './ProjectField';
 import { fieldId, LIMITS } from './projectForm';
 import { useProjectsPage } from './projectsContext';
-import styles from '../admin.module.css';
+import shared from '../admin.module.css';
+import styles from './projects.module.css';
 
 /** Capturas del detalle: se suben, se describen y se quitan. */
 export function ProjectScreenshots() {
@@ -51,7 +52,7 @@ export function ProjectScreenshots() {
             </div>
             <button
               type="button"
-              className={styles.btnDanger}
+              className={shared.btnDanger}
               aria-label={`Quitar captura ${i + 1}`}
               onClick={() => form.removeScreenshot(i)}
             >

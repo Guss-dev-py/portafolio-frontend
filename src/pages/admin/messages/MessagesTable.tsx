@@ -1,7 +1,8 @@
 import { useMessagesPage } from './messagesContext';
 import { MessageRow } from './MessageRow';
 import { LIST_ID } from './useMessageSelection';
-import styles from '../admin.module.css';
+import shared from '../admin.module.css';
+import styles from './messages.module.css';
 
 export function MessagesTable() {
   const { filters, checks } = useMessagesPage();
@@ -27,7 +28,7 @@ export function MessagesTable() {
       </div>
 
       {filtered.length === 0 && (
-        <div className={styles.empty}>
+        <div className={shared.empty}>
           {search || filter !== 'all' ? 'Sin resultados.' : 'No hay mensajes.'}
         </div>
       )}

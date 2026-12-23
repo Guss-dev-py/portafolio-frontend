@@ -3,7 +3,7 @@ import { formatDate } from './messageLinks';
 import { asciiBox } from '../../../utils/asciiBox';
 import { DETAIL_ID } from './useMessageSelection';
 import { ActiveMessageActions, TrashedMessageActions } from './MessageDetailActions';
-import styles from '../admin.module.css';
+import styles from './messages.module.css';
 
 const BOX_EMPTY = asciiBox('@ bandeja vacía');
 const BOX_NONE_OPEN = asciiBox('@ ninguno abierto');

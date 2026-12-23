@@ -1,33 +1,34 @@
 import { useMessagesPage } from './messagesContext';
 import { SPARK_DAYS } from './useMessageStats';
-import styles from '../admin.module.css';
+import shared from '../admin.module.css';
+import styles from './messages.module.css';
 
 export function MessagesStats() {
   const { stats, unreadCount } = useMessagesPage();
   const { activeCount, readCount, lastActivity, sparkBuckets, sparkMax } = stats;
 
   return (
-    <div className={`${styles.statsStrip} ${styles.statsStripWide}`}>
-      <div className={styles.statCell}>
-        <span className={styles.statLabel}>Total</span>
-        <span className={styles.statValue}>{activeCount}</span>
+    <div className={`${shared.statsStrip} ${styles.statsStripWide}`}>
+      <div className={shared.statCell}>
+        <span className={shared.statLabel}>Total</span>
+        <span className={shared.statValue}>{activeCount}</span>
       </div>
-      <div className={styles.statCell}>
-        <span className={styles.statLabel}>No leídos</span>
-        <span className={`${styles.statValue} ${unreadCount > 0 ? styles.statAccent : ''}`}>
+      <div className={shared.statCell}>
+        <span className={shared.statLabel}>No leídos</span>
+        <span className={`${shared.statValue} ${unreadCount > 0 ? styles.statAccent : ''}`}>
           {unreadCount}
         </span>
       </div>
-      <div className={styles.statCell}>
-        <span className={styles.statLabel}>Leídos</span>
-        <span className={styles.statValue}>{readCount}</span>
+      <div className={shared.statCell}>
+        <span className={shared.statLabel}>Leídos</span>
+        <span className={shared.statValue}>{readCount}</span>
       </div>
-      <div className={styles.statCell}>
-        <span className={styles.statLabel}>Última actividad</span>
-        <span className={styles.statValue}>{lastActivity}</span>
+      <div className={shared.statCell}>
+        <span className={shared.statLabel}>Última actividad</span>
+        <span className={shared.statValue}>{lastActivity}</span>
       </div>
-      <div className={styles.statCell}>
-        <span className={styles.statLabel}>Últimos 14 días</span>
+      <div className={shared.statCell}>
+        <span className={shared.statLabel}>Últimos 14 días</span>
         <div
           className={styles.sparkRow}
           role="img"

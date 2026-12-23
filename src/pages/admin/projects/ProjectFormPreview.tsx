@@ -1,6 +1,6 @@
 import { resolveAssetUrl } from '../../../api/client';
 import { useProjectsPage } from './projectsContext';
-import styles from '../admin.module.css';
+import styles from './projects.module.css';
 
 /**
  * Vista previa de cómo va a verse la fila en el portfolio público. Se muestra

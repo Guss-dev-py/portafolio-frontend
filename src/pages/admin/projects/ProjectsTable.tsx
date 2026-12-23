@@ -4,14 +4,15 @@ import { AdminTableSkeleton } from '../AdminTableSkeleton';
 import { useProjectsPage } from './projectsContext';
 import { ReorderControls } from './ReorderControls';
 import { editButtonId } from './useProjectForm';
-import styles from '../admin.module.css';
+import shared from '../admin.module.css';
+import styles from './projects.module.css';
 
 export function ProjectsTable() {
   const { loading, error, filters, form, drag, deletion } = useProjectsPage();
   const { filtered, canDrag, search, filterTech } = filters;
 
   if (loading) return <AdminTableSkeleton />;
-  if (error) return <p className={styles.errorText}>Error: {error}</p>;
+  if (error) return <p className={shared.errorText}>Error: {error}</p>;
 
   return (
     <>
@@ -26,7 +27,7 @@ export function ProjectsTable() {
         </div>
 
         {filtered.length === 0 && (
-          <div className={styles.empty}>
+          <div className={shared.empty}>
             {search || filterTech ? 'Sin resultados para la búsqueda.' : 'No hay proyectos. Agregá el primero.'}
           </div>
         )}
@@ -71,7 +72,7 @@ export function ProjectsTable() {
             <span className={styles.rowDate}>{relDateDays(p.updatedAt)}</span>
             <div className={styles.tableActions}>
               <button id={editButtonId(p.id)} className={styles.btnEdit} onClick={() => form.openEdit(p)}>Editar</button>
-              <button className={styles.btnDanger} onClick={() => deletion.request(p)}>Eliminar</button>
+              <button className={shared.btnDanger} onClick={() => deletion.request(p)}>Eliminar</button>
             </div>
           </div>
         ))}

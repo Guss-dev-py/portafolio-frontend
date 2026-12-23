@@ -1,0 +1,57 @@
+.logList {
+  border: 1px solid var(--hairline);
+}
+
+.logRow {
+  display: grid;
+  grid-template-columns: 130px 240px 1fr;
+  gap: 16px;
+  align-items: baseline;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--hairline);
+  font-size: var(--fs-12);
+}
+
+.logRow:last-child {
+  border-bottom: none;
+}
+
+.logDate {
+  color: var(--ink-mute);
+}
+
+.logAction {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.logDanger {
+  color: var(--accent);
+}
+
+.logDetail {
+  color: var(--ink-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.loadingText {
+  padding: 20px 0;
+  color: var(--ink-mute);
+  font-size: var(--fs-13);
+}
+@media (max-width: 600px) {
+
+  /* El detalle no entraba en la tercera columna y se perdía. */
+  .logRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+  .logAction { order: -1; }
+  .logDetail {
+    grid-column: 1 / -1;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

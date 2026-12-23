@@ -1,7 +1,7 @@
 import { ConfirmDialog } from '../../../components/ConfirmDialog/ConfirmDialog';
 import { countMessages } from './countMessages';
 import { useMessagesPage } from './messagesContext';
-import styles from '../admin.module.css';
+import styles from './messages.module.css';
 
 const consequence = (purging: boolean) => (purging
   ? 'Se borra para siempre: no se puede deshacer.'

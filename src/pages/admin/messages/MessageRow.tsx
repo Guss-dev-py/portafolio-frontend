@@ -2,7 +2,8 @@ import type { Message } from '../../../types';
 import { relDateHours } from '../../../utils/date';
 import { useMessagesPage } from './messagesContext';
 import { messageButtonId } from './useMessageSelection';
-import styles from '../admin.module.css';
+import shared from '../admin.module.css';
+import styles from './messages.module.css';
 
 export function MessageRow({ msg, index }: { msg: Message; index: number }) {
   const { selection, checks, deletion } = useMessagesPage();
@@ -20,7 +21,7 @@ export function MessageRow({ msg, index }: { msg: Message; index: number }) {
         checked={checks.checked.has(msg.id)}
         onChange={() => checks.toggle(msg.id)}
       />
-      <span className={styles.rowIndex}>{String(index + 1).padStart(2, '0')}</span>
+      <span className={shared.rowIndex}>{String(index + 1).padStart(2, '0')}</span>
       <span
         className={`${styles.statusDot} ${isUnread ? styles.statusDotUnread : styles.statusDotRead}`}
         aria-hidden="true"

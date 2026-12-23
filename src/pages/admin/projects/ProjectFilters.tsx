@@ -1,6 +1,7 @@
 import { useProjectsPage } from './projectsContext';
 import type { SortMode } from './useProjectFilters';
-import styles from '../admin.module.css';
+import shared from '../admin.module.css';
+import styles from './projects.module.css';
 
 const SORTS: { mode: SortMode; label: string; title?: string }[] = [
   { mode: 'updated', label: 'Modificado' },
@@ -18,23 +19,23 @@ export function ProjectFilters() {
   const { search, setSearch, sortBy, setSortBy, filterTech, setFilterTech, allTechs, inputRef } = filters;
 
   return (
-    <div className={styles.toolbar}>
-      <div className={styles.searchWrap}>
-        <span className={styles.searchGlyph}>/</span>
+    <div className={shared.toolbar}>
+      <div className={shared.searchWrap}>
+        <span className={shared.searchGlyph}>/</span>
         <input
           ref={inputRef}
           type="text"
           placeholder="buscar proyecto..."
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className={styles.searchInput}
+          className={shared.searchInput}
         />
       </div>
-      <div className={styles.filterGroup}>
+      <div className={shared.filterGroup}>
         {SORTS.map(({ mode, label, title }) => (
           <button
             key={mode}
-            className={`${styles.filterBtn} ${sortBy === mode ? styles.filterActive : ''}`}
+            className={`${shared.filterBtn} ${sortBy === mode ? shared.filterActive : ''}`}
             onClick={() => setSortBy(mode)}
             title={title}
           >{label}</button>

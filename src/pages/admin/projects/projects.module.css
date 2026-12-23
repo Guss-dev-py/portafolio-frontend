@@ -1,0 +1,528 @@
+.headerActions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.previewBlock {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.previewLabel {
+  font-size: var(--fs-10);
+  color: var(--ink-mute);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wider);
+}
+
+.previewRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--hairline);
+  background: var(--bg);
+}
+
+.previewThumb {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border: 1px solid var(--rule);
+  flex-shrink: 0;
+}
+
+.previewBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.previewName {
+  font-weight: 700;
+  font-size: var(--fs-16);
+  color: var(--ink);
+}
+
+.previewExt {
+  color: var(--ink-mute);
+  font-weight: 400;
+  font-size: var(--fs-12);
+}
+
+.previewDesc {
+  font-family: var(--serif);
+  font-size: var(--fs-13);
+  color: var(--ink-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.previewTech {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* El cursor `grab` vive ahora en el asa, no en la fila: la fila dejó de ser
+   arrastrable completa, y marcarla como tal prometía algo que no pasa. */
+.draggableRow {
+  cursor: default;
+}
+
+.btnEdit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: transparent;
+  color: var(--ink-dim);
+  border: 1px solid var(--hairline);
+  font-size: var(--fs-11);
+  font-weight: 500;
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wide);
+  cursor: pointer;
+  transition: background var(--t-base), color var(--t-base), border-color var(--t-base);
+}
+
+.btnEdit:hover {
+  background: var(--bg-1);
+  color: var(--ink);
+  border-color: var(--rule);
+}
+
+/* ── Form card ───────────────────────────────────────────────── */
+.formCard {
+  border: 1px solid var(--rule);
+  border-top: none;
+  margin-bottom: 0;
+}
+
+.formCardHead {
+  background: var(--bg-2);
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--hairline);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--fs-12);
+  font-family: var(--mono);
+  color: var(--ink-dim);
+  text-transform: lowercase;
+}
+
+.formCardHead h2 {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 16px;
+}
+
+/* Reciben el foco para avisar dónde quedó la página: no son controles. */
+.formCardHead h2:focus {
+  outline: none;
+}
+
+.closeBtn {
+  min-width: 24px;
+  min-height: 24px;
+  background: none;
+  border: none;
+  color: var(--ink-mute);
+  cursor: pointer;
+  font-size: var(--fs-14);
+  padding: 2px 6px;
+  transition: color var(--t-base);
+}
+
+.closeBtn:hover {
+  color: var(--danger);
+}
+
+.formNote {
+  margin: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--fs-12);
+  color: var(--ink-dim);
+}
+
+.formAlert {
+  border: 1px solid var(--danger);
+  background: rgba(193,39,45,0.08);
+  padding: 10px 14px;
+  font-size: var(--fs-12);
+  color: var(--danger);
+}
+
+.form {
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.formGridFull {
+  grid-column: 1 / -1;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field label {
+  font-size: var(--fs-11);
+  color: var(--ink-mute);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wider);
+}
+
+.formSection {
+  margin: 8px 0 0;
+  font-size: var(--fs-11);
+  color: var(--ink-mute);
+}
+
+/* Capturas del detalle desplegable */
+.shots {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--hairline);
+}
+
+.shots legend {
+  padding: 0 6px;
+  font-size: var(--fs-11);
+  color: var(--ink-mute);
+  letter-spacing: var(--ls-wider);
+}
+
+.shot {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.shotThumb {
+  width: 100%;
+  height: 90px;
+  object-fit: cover;
+  object-position: top;
+  border: 1px solid var(--rule);
+}
+
+.shotFields {
+  display: grid;
+  grid-template-columns: 2fr 1fr 140px;
+  gap: 12px;
+}
+
+.fieldHint {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--fs-10);
+  color: var(--ink-mute);
+}
+
+/* Sin `outline: none`: la regla global `:focus-visible` de index.css pinta el
+   anillo. El cambio de `border-color` que había en `:focus` es un indicador
+   débil —1px de hairline a tinta— y el formulario público ya había tomado esta
+   misma decisión. Con `outline: none` el foco de teclado quedaba sin marcar. */
+.field input,
+.field textarea,
+.field select {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--hairline);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: max(var(--fs-13), var(--fs-field-min));
+  font-family: var(--mono);
+  resize: vertical;
+  transition: border-color var(--t-base);
+  border-radius: 0;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  border-color: var(--ink);
+}
+
+.field input.inputErr,
+.field textarea.inputErr,
+.field input.inputErr:focus,
+.field textarea.inputErr:focus {
+  border-color: var(--danger);
+}
+
+.fieldErr {
+  font-size: var(--fs-11);
+  color: var(--danger);
+}
+
+.chipPreview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.chip {
+  border: 1px solid var(--hairline);
+  padding: 1px 8px;
+  font-size: var(--fs-10);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wide);
+  color: var(--ink-dim);
+}
+
+.chipMore {
+  font-size: var(--fs-10);
+  color: var(--ink-mute);
+  display: flex;
+  align-items: center;
+}
+
+.formActions {
+  display: flex;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+}
+
+/* Este era el peor de los tres: `outline: none` sin ningún reemplazo en
+   `:focus`. Al tabular hasta el filtro, el foco desaparecía de la pantalla. */
+.techFilter {
+  border: 1px solid var(--hairline);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: max(var(--fs-11), var(--fs-field-min));
+  padding: 7px 10px;
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wide);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+/* ── Table (projects) ────────────────────────────────────────── */
+.tableWrapper {
+  border: 1px solid var(--hairline);
+  border-top: none;
+}
+
+.tableRow {
+  display: grid;
+  grid-template-columns: 48px 1.4fr 2fr 1.4fr 120px 164px;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--hairline);
+  gap: 8px;
+  transition: background var(--t-base);
+}
+
+.tableRow:last-child {
+  border-bottom: none;
+}
+
+.tableHead {
+  background: var(--bg-1);
+  font-size: var(--fs-10);
+  color: var(--ink-mute);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wider);
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+/* Si el header es la única fila, .tableRow:last-child le sacaría el borde */
+.tableHead:last-child {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.tableRow:not(.tableHead):hover {
+  background: var(--bg-1);
+}
+
+.rowName {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.rowThumb {
+  width: 32px;
+  height: 24px;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(22,20,18,0.08) 0,
+    rgba(22,20,18,0.08) 1px,
+    transparent 1px,
+    transparent 50%
+  );
+  background-size: 6px 6px;
+  flex-shrink: 0;
+  border: 1px solid var(--hairline);
+  object-fit: cover;
+}
+
+.rowNameText {
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowDesc {
+  font-size: var(--fs-12);
+  color: var(--ink-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowTech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.rowDate {
+  font-size: var(--fs-11);
+  color: var(--ink-mute);
+}
+
+.tableActions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.tableFooter {
+  padding: 10px 16px;
+  font-size: var(--fs-10);
+  color: var(--ink-mute);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wide);
+  border: 1px solid var(--hairline);
+  border-top: none;
+}
+
+@media (max-width: 900px) {
+  /* La columna de acciones medía 80 px y Editar + Eliminar necesitan el doble:
+     Eliminar quedaba cortado. Y el encabezado conservaba sus 6 celdas en una
+     grilla de 4, así que MODIFICADO y ACCIONES bajaban encimadas. */
+  .tableRow {
+    grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+  .rowDesc,
+  .rowDate,
+  .tableHead > :nth-child(3),
+  .tableHead > :nth-child(5) { display: none; }
+
+  .shotFields { grid-template-columns: 1fr; }
+}
+
+/* En el celular la fila pasa a ficha: número y nombre arriba; tecnologías y
+   acciones debajo, a todo el ancho. El encabezado no tiene columnas a las que
+   nombrar, así que se va. */
+@media (max-width: 600px) {
+  .tableRow {
+    grid-template-columns: 40px minmax(0, 1fr);
+    row-gap: 10px;
+  }
+  .tableHead { display: none; }
+  .rowTech,
+  .tableActions { grid-column: 2 / -1; }
+
+  .formGrid { grid-template-columns: minmax(0, 1fr); }
+
+  .headerActions,
+  .previewRow { flex-wrap: wrap; }
+  .headerActions { flex-shrink: 1; }
+
+  .previewTech { flex-wrap: wrap; }
+
+  .shot { grid-template-columns: 72px minmax(0, 1fr); }
+  .shotThumb { height: 96px; }
+  .shot > button { grid-column: 2; justify-self: start; }
+}
+
+/* ─── REORDENAMIENTO POR ARRASTRE ─────────────────────────────────────
+   El asa (⠿) es el único punto de agarre: la fila entera tiene botones
+   Editar y Eliminar, y hacerla arrastrable completa hacía que cualquier
+   click accidental iniciara un gesto. */
+/* Era 48×20. Es el control donde la precisión más importa —es el que se
+   arrastra— y era el más chico de la tabla. El glifo no cambia de tamaño: sólo
+   se centra dentro de una caja que llega al mínimo. Ver ADR 0011. */
+.dragHandle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  background: none;
+  border: none;
+  cursor: grab;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  touch-action: none; /* sin esto el navegador se queda el gesto para scrollear */
+}
+
+.dragHandle:active {
+  cursor: grabbing;
+}
+
+/* La fila que se está arrastrando se despega del papel */
+.rowDragging {
+  background: var(--bg-1);
+  box-shadow: var(--shadow-stamp);
+  position: relative;
+}
+@media (pointer: coarse) {
+
+  .closeBtn { min-width: 44px; }
+
+  .closeBtn { min-height: 44px; }
+
+  .dragHandle {
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+
+  .btnEdit,
+.techFilter {
+    min-height: 44px;
+  }
+}
