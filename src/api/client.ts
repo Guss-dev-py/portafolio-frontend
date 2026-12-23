@@ -29,14 +29,56 @@ export function resolveAssetUrl(url: string): string {
   return url.startsWith('/') ? buildUrl(url) : url;
 }
 
+/** Estado 0: el pedido no llegó a tener respuesta (sin red, servidor caído). */
 export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    /** Errores de validación por nombre de campo. */
+    public fields: Record<string, string> = {},
   ) {
     super(message);
     this.name = "ApiError";
   }
+}
+
+/** Evento de `window`: el servidor rechazó la sesión que estaba en uso. */
+export const SESSION_EXPIRED = "admin:session-expired";
+
+const NO_CONNECTION = "No se pudo conectar con el servidor. Revisá tu conexión.";
+
+function fallbackMessage(status: number): string {
+  if (status === 413) return "Los datos son demasiado grandes.";
+  if (status === 429) return "Demasiados pedidos seguidos. Esperá unos minutos.";
+  if (status >= 500) return "El servidor tuvo un problema. Probá de nuevo en unos minutos.";
+  return "El servidor no aceptó el pedido.";
+}
+
+const sentence = (text: string) => (/[.!?…]$/.test(text) ? text : `${text}.`);
+
+/** `{ error }` en los fallos generales, `{ errors: [{ field, message }] }` en los de validación. */
+async function toApiError(response: Response): Promise<ApiError> {
+  const body = await response.json().catch(() => null) as
+    { error?: unknown; errors?: unknown } | null;
+  const fields: Record<string, string> = {};
+  if (Array.isArray(body?.errors)) {
+    for (const item of body.errors as { field?: unknown; message?: unknown }[]) {
+      if (typeof item?.message === "string") fields[String(item.field ?? "")] ??= item.message;
+    }
+  }
+  const messages = Object.values(fields);
+  if (messages.length > 0) {
+    return new ApiError(response.status, messages.map(sentence).join(" "), fields);
+  }
+  const message = typeof body?.error === "string" ? body.error : fallbackMessage(response.status);
+  return new ApiError(response.status, message);
+}
+
+/** Solo si el token rechazado sigue siendo el actual: otro pedido pudo renovarlo. */
+function endExpiredSession(sentToken: string) {
+  if (localStorage.getItem("token") !== sentToken) return;
+  localStorage.removeItem("token");
+  window.dispatchEvent(new Event(SESSION_EXPIRED));
 }
 
 export async function apiClient<T>(
@@ -44,16 +86,21 @@ export async function apiClient<T>(
   options: RequestInit = {},
 ): Promise<T> {
   const token = localStorage.getItem("token");
+  // Con FormData el navegador pone el Content-Type, que lleva el separador.
+  const isForm = options.body instanceof FormData;
   const headers: HeadersInit = {
-    "Content-Type": "application/json",
+    ...(isForm ? {} : { "Content-Type": "application/json" }),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers ?? {}),
   };
 
-  const response = await fetch(buildUrl(path), {
-    ...options,
-    headers,
-  });
+  let response: Response;
+  try {
+    response = await fetch(buildUrl(path), { ...options, headers });
+  } catch (err) {
+    if ((err as { name?: string } | null)?.name === "AbortError") throw err;
+    throw new ApiError(0, NO_CONNECTION);
+  }
 
   // Sesión deslizante: el backend renueva el JWT por header cuando está por vencer
   const refreshed = response.headers.get("X-Refreshed-Token");
@@ -64,11 +111,8 @@ export async function apiClient<T>(
   }
 
   if (!response.ok) {
-    const body = await response.json().catch(() => ({}));
-    throw new ApiError(
-      response.status,
-      body.error ?? `HTTP ${response.status}`,
-    );
+    if (response.status === 401 && token) endExpiredSession(token);
+    throw await toApiError(response);
   }
 
   // Handle 204 No Content

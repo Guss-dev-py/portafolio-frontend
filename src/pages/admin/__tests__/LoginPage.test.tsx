@@ -21,19 +21,22 @@ const localStorageMock = (() => {
 vi.stubGlobal('localStorage', localStorageMock);
 
 const mockNavigate = vi.fn();
+let locationState: unknown = null;
 vi.mock('react-router-dom', () => ({
   useNavigate: () => mockNavigate,
+  useLocation: () => ({ state: locationState }),
   Link: ({ to, children, ...rest }: { to: string; children: React.ReactNode }) => (
     <a href={to} {...rest}>{children}</a>
   ),
 }));
 
-vi.mock('../../../api/client', () => ({
+vi.mock('../../../api/client', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   apiClient: vi.fn(),
 }));
 
 import { LoginPage } from '../LoginPage';
-import { apiClient } from '../../../api/client';
+import { apiClient, ApiError } from '../../../api/client';
 
 const mockedApiClient = vi.mocked(apiClient);
 
@@ -47,6 +50,7 @@ describe('LoginPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
+    locationState = null;
   });
 
   it('property: campos vacíos o solo espacios → error de validación sin llamar a la API', () => {
@@ -88,7 +92,7 @@ describe('LoginPage', () => {
   });
 
   it('credenciales inválidas → muestra el error y no navega', async () => {
-    mockedApiClient.mockRejectedValueOnce(new Error('Unauthorized'));
+    mockedApiClient.mockRejectedValueOnce(new ApiError(401, 'Credenciales inválidas'));
 
     render(<LoginPage />);
     fillAndSubmit('admin', 'wrong');
@@ -98,6 +102,32 @@ describe('LoginPage', () => {
     );
     expect(mockNavigate).not.toHaveBeenCalled();
     expect(localStorage.getItem('token')).toBeNull();
+  });
+
+  it.each([
+    [429, 'Demasiadas solicitudes', /15 minutos/],
+    [500, 'El servidor tuvo un problema.', /servidor/],
+    [0, 'No se pudo conectar con el servidor.', /conectar/],
+  ])('un %i no se muestra como credenciales inválidas', async (status, message, expected) => {
+    mockedApiClient.mockRejectedValueOnce(new ApiError(status, message));
+
+    render(<LoginPage />);
+    fillAndSubmit('admin', 'secret');
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(expected);
+    expect(alert).not.toHaveTextContent(/credenciales/i);
+  });
+
+  it('con la sesión vencida lo avisa y al entrar vuelve a la página donde estaba', async () => {
+    locationState = { message: 'Tu sesión expiró, volvé a iniciar sesión', from: '/admin/messages' };
+    mockedApiClient.mockResolvedValueOnce({ token: 'jwt', expiresIn: 1 });
+
+    render(<LoginPage />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Tu sesión expiró');
+    fillAndSubmit('admin', 'secret');
+
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/admin/messages'));
   });
 
   it('el botón Limpiar resetea los campos y el error', () => {

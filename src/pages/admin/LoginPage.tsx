@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { apiClient } from '../../api/client';
+import { describeLoginError } from './loginError';
 import styles from './LoginPage.module.css';
 
 interface LoginResponse {
@@ -11,10 +12,12 @@ interface LoginResponse {
 
 export function LoginPage() {
   const navigate = useNavigate();
+  /** Lo pone AuthGuard cuando la sesión venció. */
+  const expired = useLocation().state as { message?: string; from?: string } | null;
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(expired?.message ?? null);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
@@ -31,9 +34,9 @@ export function LoginPage() {
         body: JSON.stringify({ username, password }),
       });
       localStorage.setItem('token', data.token);
-      navigate('/admin');
-    } catch {
-      setError('Credenciales inválidas. Intentá de nuevo.');
+      navigate(expired?.from ?? '/admin');
+    } catch (err) {
+      setError(describeLoginError(err));
     } finally {
       setLoading(false);
     }

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
+import { SESSION_EXPIRED } from '../../../api/client';
 import { AuthGuard } from '../AuthGuard';
 
 // jsdom no provee localStorage — lo mockeamos manualmente
@@ -24,6 +25,7 @@ vi.mock('react-router-dom', () => ({
       data-state={JSON.stringify(state)}
     />
   )),
+  useLocation: () => ({ pathname: '/admin/messages' }),
   Outlet: vi.fn(() => <div data-testid="outlet">children</div>),
 }));
 
@@ -56,7 +58,23 @@ describe('AuthGuard', () => {
     const nav = screen.getByTestId('navigate');
     expect(nav).toHaveAttribute('data-to', '/admin/login');
     const state = JSON.parse(nav.getAttribute('data-state') ?? 'null');
-    expect(state).toEqual({ message: 'Tu sesión expiró, volvé a iniciar sesión' });
+    expect(state).toEqual({ message: 'Tu sesión expiró, volvé a iniciar sesión', from: '/admin/messages' });
+  });
+
+  it('si el servidor rechaza la sesión con el panel abierto, manda al login con el aviso', () => {
+    localStorage.setItem('token', makeFakeJwt({ exp: Math.floor(Date.now() / 1000) + 3600 }));
+    render(<AuthGuard />);
+    expect(screen.getByTestId('outlet')).toBeInTheDocument();
+
+    act(() => {
+      localStorage.removeItem('token');
+      window.dispatchEvent(new Event(SESSION_EXPIRED));
+    });
+
+    const nav = screen.getByTestId('navigate');
+    expect(JSON.parse(nav.getAttribute('data-state')!)).toEqual({
+      message: 'Tu sesión expiró, volvé a iniciar sesión', from: '/admin/messages',
+    });
   });
 
   it('renders children via Outlet when token is valid', () => {

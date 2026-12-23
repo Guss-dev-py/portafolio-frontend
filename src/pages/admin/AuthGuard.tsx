@@ -1,4 +1,6 @@
-import { Navigate, Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { SESSION_EXPIRED } from '../../api/client';
 
 function isTokenValid(token: string | null): boolean {
   if (!token) return false;
@@ -12,16 +14,26 @@ function isTokenValid(token: string | null): boolean {
 }
 
 export function AuthGuard() {
-  const token = localStorage.getItem('token');
-  const valid = isTokenValid(token);
+  const { pathname } = useLocation();
+  const [rejected, setRejected] = useState(false);
 
-  if (!valid) {
-    const expired = token !== null; // token exists but is expired/invalid
+  useEffect(() => {
+    const onExpired = () => setRejected(true);
+    window.addEventListener(SESSION_EXPIRED, onExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED, onExpired);
+  }, []);
+
+  const token = localStorage.getItem('token');
+
+  if (rejected || !isTokenValid(token)) {
+    const expired = rejected || token !== null;
     return (
       <Navigate
         to="/admin/login"
         replace
-        state={expired ? { message: 'Tu sesión expiró, volvé a iniciar sesión' } : undefined}
+        state={expired
+          ? { message: 'Tu sesión expiró, volvé a iniciar sesión', from: pathname }
+          : undefined}
       />
     );
   }

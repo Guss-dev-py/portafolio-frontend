@@ -9,7 +9,7 @@ import { ApiError } from '../../../api/client';
  * volvía a fallar y no tenía forma de saber por qué ni qué hacer.
  */
 export function describeSubmitError(err: unknown): string {
-  if (err instanceof ApiError) {
+  if (err instanceof ApiError && err.status > 0) {
     if (err.status === 429) {
       return 'Llegaste al límite de envíos (5 cada 15 minutos). Esperá un rato y volvé a intentar, o escribime directo por email.';
     }
