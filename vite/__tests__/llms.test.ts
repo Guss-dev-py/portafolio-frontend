@@ -10,4 +10,12 @@ describe('seo/llms.txt', () => {
     expect(llms).toContain('https://github.com/Guss-dev-py/portafolio-frontend');
     expect(llms).toContain('https://github.com/Guss-dev-py/portafolio-backend');
   });
+
+  it('nombra los cuatro proyectos y la dirección vigente de LV Nutrition', () => {
+    for (const name of ['Gastos Familiares', 'LV Nutrition', 'Mueblería Hermanos Jota', 'Portafolio']) {
+      expect(llms).toMatch(new RegExp(`^- \\[?${name}`, 'm'));
+    }
+    expect(llms).toContain('https://lv-nutrition-ten.vercel.app');
+    expect(llms).not.toContain('lvnutrition.store');
+  });
 });
