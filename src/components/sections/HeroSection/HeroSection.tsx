@@ -5,11 +5,19 @@ import { STATUS_LINE, STATUS_LABEL } from '../../../data/workStatus';
 import styles from './HeroSection.module.css';
 
 interface ScriptLine {
-  type: 'cmd' | 'out' | 'out_h' | 'blank';
+  type: 'cmd' | 'out' | 'out_h' | 'stack' | 'blank';
   text?: string;
   /** Ancla a la que navega la línea. Convierte el comando en un link real. */
   href?: string;
 }
+
+/** Lo que lista `ls stack/`, por carpeta. */
+const STACK: [string, string[]][] = [
+  ['frontend/', ['react', 'typescript', 'vite']],
+  ['backend/',  ['node', 'express', 'python']],
+  ['data/',     ['postgres', 'zod']],
+  ['devops/',   ['docker', 'nginx', 'linux']],
+];
 
 function buildScript(statusLine: string): ScriptLine[] {
   return [
@@ -22,10 +30,7 @@ function buildScript(statusLine: string): ScriptLine[] {
     { type: 'out',   text: '# Foco: sistemas limpios, escalables y con buena UX.' },
     { type: 'blank' },
     { type: 'cmd',   text: 'ls stack/' },
-    { type: 'out_h', text: 'frontend/   backend/   data/   devops/' },
-    { type: 'out',   text: 'react       node       postgres pg   docker' },
-    { type: 'out',   text: 'typescript  express    zod           nginx' },
-    { type: 'out',   text: 'vite        python                   linux' },
+    { type: 'stack' },
     { type: 'blank' },
     { type: 'cmd',   text: 'status' },
     { type: 'out_h', text: statusLine },
@@ -41,6 +46,7 @@ const DELAY_MAP: Record<string, number> = {
   cmd: 220,
   out: 90,
   out_h: 90,
+  stack: 360,
   blank: 80,
 };
 
@@ -127,6 +133,18 @@ export function HeroSection() {
           <div className={styles.termBody}>
             {lines.map((line, i) => {
               if (line.type === 'blank') return <div key={`blank-${i}`} className={styles.blankLine} />;
+              if (line.type === 'stack') return (
+                <div key="stack" className={styles.stack}>
+                  {STACK.map(([folder, items]) => (
+                    <div key={folder}>
+                      <span className={styles.stackDir}>{folder}</span>
+                      <ul className={styles.stackItems}>
+                        {items.map(item => <li key={item}>{item}</li>)}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              );
               return (
                 <div key={`${line.type}-${i}`} className={`${styles.termLine} ${styles[line.type]}`}>
                   {line.type === 'cmd' && <span className={styles.prompt}>$ </span>}
