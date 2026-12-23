@@ -1,8 +1,9 @@
 const NAV_HEIGHT = 60;
 
-export function scrollToSection(id: string, offset = NAV_HEIGHT): void {
+/** Con `auto` decide el CSS, que anima solo si no se pidió reducir movimiento. */
+export function scrollToSection(id: string, behavior: ScrollBehavior = 'auto'): void {
   const el = document.getElementById(id);
   if (!el) return;
-  const top = el.getBoundingClientRect().top + window.scrollY - offset;
-  window.scrollTo({ top, behavior: 'smooth' });
+  const top = el.getBoundingClientRect().top + window.scrollY - NAV_HEIGHT;
+  window.scrollTo({ top, behavior });
 }

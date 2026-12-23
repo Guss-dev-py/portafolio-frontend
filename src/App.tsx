@@ -11,6 +11,7 @@ import { ContactSection } from "./components/sections/ContactSection/ContactSect
 import { Footer } from "./components/Footer/Footer";
 import { ToastProvider } from "./components/Toast/Toast";
 import { WorkStatusProvider } from "./hooks/WorkStatusProvider";
+import { useHashLanding } from "./hooks/useHashLanding";
 import { BackToTop } from "./components/BackToTop/BackToTop";
 import { AuthGuard } from "./pages/admin/AuthGuard";
 import { ADMIN_BASE, ADMIN_SEGMENTS } from "./config/adminRoutes";
@@ -99,6 +100,7 @@ function lazyRoute(element: ReactNode) {
 }
 
 function PortfolioApp() {
+  useHashLanding();
   return (
     // El masthead y el hero muestran el mismo estado laboral: un solo fetch
     // para los dos, desde acá.
