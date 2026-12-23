@@ -35,7 +35,7 @@ export function Footer() {
 
         <div className={styles.col}>
           <p className={styles.colTitle}><span className={styles.sym}>//</span> Índice</p>
-          <nav className={styles.navList}>
+          <nav aria-label="Índice" className={styles.navList}>
             <button type="button" onClick={() => scrollTo('inicio')}>
               <span className={styles.linkNum}>00</span> · Inicio
             </button>
@@ -53,7 +53,7 @@ export function Footer() {
 
         <div className={styles.col}>
           <p className={styles.colTitle}><span className={styles.sym}>//</span> Redes</p>
-          <nav className={styles.navList}>
+          <nav aria-label="Redes" className={styles.navList}>
             <button type="button" onClick={copyEmail} className={styles.copyBtn}>augustofreire02@gmail.com</button>
             <a href="https://github.com/Guss-dev-py" target="_blank" rel="noopener noreferrer">github.com/Guss-dev-py</a>
             <a href="https://www.linkedin.com/in/augusto-freire-web" target="_blank" rel="noopener noreferrer">linkedin · augusto-freire-web</a>
