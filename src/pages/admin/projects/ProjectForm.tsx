@@ -3,6 +3,7 @@ import { FORM_HEADING_ID, LIMITS } from './projectForm';
 import { ProjectFormPreview } from './ProjectFormPreview';
 import { ProjectScreenshots } from './ProjectScreenshots';
 import { useProjectsPage } from './projectsContext';
+import { FORM_ERROR_ID } from './useProjectForm';
 import shared from '../admin.module.css';
 import styles from './projects.module.css';
 
@@ -28,7 +29,7 @@ export function ProjectForm() {
       )}
 
       {errors.form && (
-        <div className={styles.formAlert} role="alert">{errors.form}</div>
+        <div id={FORM_ERROR_ID} tabIndex={-1} className={styles.formAlert} role="alert">{errors.form}</div>
       )}
 
       <form onSubmit={submit} noValidate className={styles.form}>
@@ -75,7 +76,7 @@ export function ProjectForm() {
               type="file"
               accept="image/png,image/jpeg,image/webp,image/gif"
               onChange={uploadFile}
-              disabled={uploading}
+              disabled={uploading || submitting}
             />
             {uploading && <span className={styles.fieldHint}>Subiendo...</span>}
           </div>

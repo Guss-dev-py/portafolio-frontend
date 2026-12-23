@@ -77,6 +77,23 @@ describe('errores', () => {
     expect(screen.getByLabelText(/DECISIONES/)).toHaveFocus();
   });
 
+  it('el de las capturas recibe el foco aunque ya no haya campo para subir otra', async () => {
+    const screenshots = [1, 2, 3, 4].map(n => ({ url: `/api/uploads/uno-${n}.webp`, alt: 'Algo', caption: '', kind: 'desktop' as const }));
+    editProject.mockRejectedValue(new ApiError(400, 'x', { 'screenshots.0.url': 'La captura tiene que ser una imagen subida' }));
+    render(page([{ ...project, screenshots }]));
+    fireEvent.click(screen.getByRole('button', { name: 'Editar' }));
+    await save();
+    expect(captures()).toHaveFocus();
+    expect(captures()).toHaveAccessibleDescription('La captura tiene que ser una imagen subida');
+  });
+
+  it('un fallo general lleva al aviso, que queda arriba y lejos del botón de guardar', async () => {
+    editProject.mockRejectedValue(new ApiError(500, 'Error interno del servidor'));
+    edit(); await save();
+    expect(screen.getByRole('alert')).toHaveTextContent('Error interno del servidor');
+    expect(screen.getByRole('alert')).toHaveFocus();
+  });
+
   it('un error de un campo que no está en el formulario se ve igual', async () => {
     editProject.mockRejectedValue(new ApiError(400, 'Algo raro', { otro: 'Algo raro' }));
     edit(); await save();

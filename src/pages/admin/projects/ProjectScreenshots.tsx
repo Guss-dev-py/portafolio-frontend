@@ -3,17 +3,23 @@ import type { Screenshot } from '../../../types';
 import { ProjectField } from './ProjectField';
 import { fieldId, LIMITS } from './projectForm';
 import { useProjectsPage } from './projectsContext';
+import { SCREENSHOTS_GROUP_ID } from './useProjectForm';
 import shared from '../admin.module.css';
 import styles from './projects.module.css';
 
 /** Capturas del detalle: se suben, se describen y se quitan. */
 export function ProjectScreenshots() {
   const { form } = useProjectsPage();
-  const { data, errors, uploading } = form;
+  const { data, errors, submitting, uploading } = form;
   const groupError = errors.screenshots;
 
   return (
-    <fieldset className={`${styles.shots} ${styles.formGridFull}`}>
+    <fieldset
+      id={SCREENSHOTS_GROUP_ID}
+      tabIndex={-1}
+      className={`${styles.shots} ${styles.formGridFull}`}
+      aria-describedby={groupError ? `${fieldId('screenshots')}-error` : undefined}
+    >
       <legend>
         CAPTURAS <span className={styles.fieldHint}>(hasta {LIMITS.screenshots}; se ven al desplegar el proyecto)</span>
       </legend>
@@ -72,7 +78,7 @@ export function ProjectScreenshots() {
             type="file"
             accept="image/png,image/jpeg,image/webp,image/gif"
             onChange={form.uploadScreenshot}
-            disabled={uploading}
+            disabled={uploading || submitting}
             aria-describedby={groupError ? `${fieldId('screenshots')}-error` : undefined}
           />
         </div>

@@ -26,6 +26,8 @@ type TextField = {
 }[keyof ProjectFormData];
 
 export const NEW_BUTTON_ID = 'proj-new';
+export const SCREENSHOTS_GROUP_ID = 'proj-screenshots-group';
+export const FORM_ERROR_ID = 'proj-form-error';
 export const editButtonId = (id: string) => `proj-edit-${id}`;
 
 const initialData = (project: Project | null) => (project ? formFromProject(project) : emptyForm());
@@ -145,7 +147,8 @@ export function useProjectForm({ addProject, editProject }: Options) {
   const showErrors = useCallback((errs: Record<string, string>) => {
     setErrors(errs);
     const first = firstInvalidField(errs);
-    if (first) focusOn([fieldId(first)], 'center');
+    // Con el cupo lleno no hay campo para subir otra captura: va al grupo.
+    focusOn(first ? [fieldId(first), SCREENSHOTS_GROUP_ID] : [FORM_ERROR_ID], 'center');
   }, [focusOn]);
 
   const submit = useCallback(async (e: FormEvent) => {
@@ -174,12 +177,12 @@ export function useProjectForm({ addProject, editProject }: Options) {
         toast({ title: `No se guardó ${input.name}`, msg: reason, variant: 'danger' });
         return;
       }
-      saveDraft({ editing, data });
+      if (isDirty(data)) saveDraft({ editing, data });
       const byField = err instanceof ApiError ? placeErrors(err.fields) : {};
       showErrors(Object.keys(byField).length > 0 ? byField : { form: reason });
       setSubmitting(false);
     }
-  }, [data, editing, addProject, editProject, close, showErrors, toast]);
+  }, [data, editing, addProject, editProject, close, isDirty, showErrors, toast]);
 
   const upload = useCallback(async (e: ChangeEvent<HTMLInputElement>, onUploaded: (url: string) => void) => {
     const input = e.target;

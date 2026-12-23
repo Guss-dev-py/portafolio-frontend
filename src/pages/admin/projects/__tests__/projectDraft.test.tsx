@@ -132,6 +132,26 @@ describe('borrador', () => {
   });
 });
 
+describe('guardado en curso', () => {
+  it('no deja subir imágenes: la respuesta cierra el formulario y se perderían', () => {
+    renderPage({ editProject: vi.fn(() => new Promise<Project>(() => {})) });
+    edit(0);
+    fireEvent.click(screen.getByRole('button', { name: '↵ Guardar cambios' }));
+    expect(screen.getByLabelText(/SUBIR IMAGEN/)).toBeDisabled();
+    expect(screen.getByLabelText(/SUBIR CAPTURA/)).toBeDisabled();
+  });
+
+  it('si falla sin que haya cambios, no deja un borrador para recuperar', async () => {
+    const first = renderPage({ editProject: vi.fn(async () => { throw new Error('500'); }) });
+    edit(0);
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: '↵ Guardar cambios' })); });
+    first.unmount();
+
+    renderPage();
+    expect(screen.queryByLabelText('NOMBRE *')).not.toBeInTheDocument();
+  });
+});
+
 describe('respuestas que llegan tarde', () => {
   it('una imagen que termina de subir no se mete en otro proyecto', async () => {
     let finish = () => {};
