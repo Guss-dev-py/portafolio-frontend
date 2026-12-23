@@ -88,7 +88,7 @@ function ProjectRow({ project: p, index }: { project: Project; index: number }) 
               {hasDetail(p) && (
                 <button
                   type="button"
-                  className={`${styles.action} ${detailOpen ? styles.actionOn : ''}`}
+                  className={`${styles.action} ${styles.toggle} ${detailOpen ? styles.actionOn : ''}`}
                   onClick={() => setDetailOpen(open => !open)}
                   aria-expanded={detailOpen}
                   aria-controls={detailOpen ? detailId : undefined}

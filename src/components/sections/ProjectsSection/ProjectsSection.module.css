@@ -280,6 +280,13 @@
   transition: background var(--t-base), color var(--t-base), transform var(--t-press);
 }
 
+/* El ancho de «Cerrar detalle ×»: si creciera al abrir, podría pasar al renglón
+   de abajo justo cuando se lo toca. */
+.toggle {
+  justify-content: center;
+  min-width: calc(10em + 26px);
+}
+
 .actionOn {
   background: var(--ink);
   color: var(--bg);
