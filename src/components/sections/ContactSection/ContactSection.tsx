@@ -1,8 +1,12 @@
 import type { RefObject } from 'react';
 import { useState, useRef } from 'react';
 import { m } from 'framer-motion';
-import { apiClient } from '../../../api/client';
+import { apiClient, ApiError } from '../../../api/client';
 import { asciiBox } from '../../../utils/asciiBox';
+import { usePublicWorkStatus } from '../../../hooks/workStatusContext';
+import {
+  EMPTY_FIELDS, FIELD_IDS, LIMITS, trimFields, validateContact, type ContactFields,
+} from './contactForm';
 import { describeSubmitError } from './submitError';
 import { useToast } from '../../Toast/toastContext';
 import { useInView } from '../../../motion/hooks/useInView';
@@ -12,29 +16,15 @@ import styles from './ContactSection.module.css';
 
 const CONTACT_EMAIL = 'augustofreire02@gmail.com';
 
-interface FormData {
-  name: string;
-  email: string;
-  message: string;
-}
-
 const SENT_BOX = asciiBox('✓ ENVIADO');
-
-function validate(d: FormData): Record<string, string> {
-  const e: Record<string, string> = {};
-  if (!d.name.trim()) e.name = 'Nombre requerido';
-  if (!d.email.trim()) e.email = 'Email requerido';
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) e.email = 'Email inválido';
-  if (d.message.length < 12) e.message = 'Mínimo 12 caracteres';
-  return e;
-}
 
 export function ContactSection() {
   const { toast } = useToast();
+  const { status } = usePublicWorkStatus();
   const reduced = useReducedMotion();
   const { ref, isInView } = useInView();
   const animate = reduced || isInView ? 'visible' : 'hidden';
-  const [form, setForm] = useState<FormData>({ name: '', email: '', message: '' });
+  const [form, setForm] = useState<ContactFields>(EMPTY_FIELDS);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -42,14 +32,14 @@ export function ContactSection() {
 
   const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText('augustofreire02@gmail.com');
-      toast({ title: '¡Copiado!', msg: 'augustofreire02@gmail.com', variant: 'ok' });
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      toast({ title: '¡Copiado!', msg: CONTACT_EMAIL, variant: 'ok' });
     } catch {
       toast({ title: 'Error', msg: 'No se pudo copiar', variant: 'danger' });
     }
   };
 
-  const set = (k: keyof FormData, v: string) => setForm(f => ({ ...f, [k]: v }));
+  const set = (k: keyof ContactFields, v: string) => setForm(f => ({ ...f, [k]: v }));
 
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -66,42 +56,49 @@ export function ContactSection() {
     }
   };
 
+  const showErrors = (errs: Record<string, string>) => {
+    setErrors(errs);
+    // Mover el foco al primer campo inválido hace que un lector de pantalla
+    // lea su label, su estado y el error asociado por `aria-describedby`.
+    const first = FIELD_IDS.find(([key]) => errs[key]);
+    if (first) formRef.current?.querySelector<HTMLElement>(`#${first[1]}`)?.focus();
+  };
+
+  // Ctrl+Enter no pasa por el botón, así que deshabilitarlo no alcanza.
+  const inFlight = useRef(false);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const errs = validate(form);
+    if (inFlight.current) return;
+    const fields = trimFields(form);
+    const errs = validateContact(fields);
     if (Object.keys(errs).length) {
-      setErrors(errs);
-      // Sin esto, un usuario de lector de pantalla apretaba Enviar y no pasaba
-      // nada audible: los mensajes aparecían en pantalla y el foco se quedaba
-      // en el botón. Mover el foco al primer campo inválido hace que se lea su
-      // label, su estado y el error asociado por `aria-describedby`.
-      const firstInvalid = (['name', 'email', 'message'] as const).find(k => errs[k]);
-      if (firstInvalid) {
-        formRef.current
-          ?.querySelector<HTMLElement>(`#c-${firstInvalid === 'message' ? 'msg' : firstInvalid}`)
-          ?.focus();
-      }
+      showErrors(errs);
       return;
     }
     setErrors({});
     setSubmitErr(null);
     setSending(true);
+    inFlight.current = true;
     try {
       await apiClient('/api/contact', {
         method: 'POST',
-        body: JSON.stringify(form),
+        body: JSON.stringify(fields),
       });
+      setForm(fields);
       setSuccess(true);
     } catch (err) {
-      setSubmitErr(describeSubmitError(err));
+      if (err instanceof ApiError && Object.keys(err.fields).length) showErrors(err.fields);
+      else setSubmitErr(describeSubmitError(err));
     } finally {
+      inFlight.current = false;
       setSending(false);
     }
   };
 
   const reset = () => {
     setSuccess(false);
-    setForm({ name: '', email: '', message: '' });
+    setForm(EMPTY_FIELDS);
     setErrors({});
     setSubmitErr(null);
   };
@@ -111,7 +108,7 @@ export function ContactSection() {
       <m.div className={styles.sectionHead} variants={fadeUp} initial="hidden" animate={animate}>
         <span className={styles.num}>03</span>
         <h2 className={styles.title}><span className={styles.sym}>//</span> contacto</h2>
-        <span className={styles.meta}>respondo en menos de 24h · GMT-3</span>
+        <span className={styles.meta}>{status === 'open' && 'respondo en menos de 24h · '}GMT-3</span>
       </m.div>
 
       <div className={styles.twoCol}>
@@ -259,7 +256,7 @@ export function ContactSection() {
                   {/* Decía "markdown ok" y el mensaje se envía y se muestra como
                       texto plano: no hay render de markdown en ningún lado. */}
                   <span className={styles.hint}>mínimo 12 caracteres · texto plano</span>
-                  <span className={styles.charCount}>{form.message.length} chars</span>
+                  <span className={styles.charCount}>{form.message.length} / {LIMITS.message}</span>
                 </div>
               </div>
 

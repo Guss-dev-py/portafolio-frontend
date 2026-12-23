@@ -14,13 +14,14 @@ vi.mock('../../../../api/client', async (importOriginal) => ({
   apiClient: vi.fn(async () => ({})),
 }));
 
+import { WorkStatusContext } from '../../../../hooks/workStatusContext';
 import { ContactSection } from '../ContactSection';
 
 describe('ContactSection · envío exitoso', () => {
   it('muestra la caja de ENVIADO pareja y centrable, y el mensaje en texto', async () => {
     const { container } = render(
       <MemoryRouter>
-        <ContactSection />
+        <WorkStatusContext value={{ status: 'open', loading: false }}><ContactSection /></WorkStatusContext>
       </MemoryRouter>,
     );
     fireEvent.change(screen.getByLabelText('NOMBRE'), { target: { value: 'Ana' } });

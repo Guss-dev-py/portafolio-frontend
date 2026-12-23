@@ -15,13 +15,14 @@ vi.mock('../../../../motion/hooks/useReducedMotion', () => ({
   useReducedMotion: () => false,
 }));
 
+import { WorkStatusContext } from '../../../../hooks/workStatusContext';
 import { ContactSection } from '../ContactSection';
 import { spring } from '../../../../motion/tokens';
 
 function renderContactSection() {
   return render(
     <MemoryRouter>
-      <ContactSection />
+      <WorkStatusContext value={{ status: 'open', loading: false }}><ContactSection /></WorkStatusContext>
     </MemoryRouter>
   );
 }
