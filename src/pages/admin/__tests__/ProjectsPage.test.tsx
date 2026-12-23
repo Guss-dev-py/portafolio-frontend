@@ -52,8 +52,8 @@ function makeProjectsApi(projects: Project[], overrides: Partial<ProjectsApi> = 
 function renderPage(projectsApi: ProjectsApi) {
   const ctx: AdminContextValue = {
     searchRef: { current: null },
-    requestOpenCreate: vi.fn(),
-    setOpenCreateHandler: vi.fn(),
+    requestOpenForm: vi.fn(),
+    setOpenFormHandler: vi.fn(),
     projectsApi,
     messagesApi: {
       messages: [],
@@ -147,6 +147,9 @@ describe('ProjectsPage', () => {
       repoUrl: '',
       imageUrl: '',
       imageAlt: '',
+      problem: '',
+      decisions: [],
+      screenshots: [],
     });
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: '↵ Crear proyecto' })).not.toBeInTheDocument(),
@@ -162,7 +165,7 @@ describe('ProjectsPage', () => {
     expect(screen.getByLabelText('NOMBRE *')).toHaveValue(project.name);
     expect(screen.getByLabelText('DESCRIPCIÓN *')).toHaveValue(project.description);
     expect(screen.getByLabelText(/TECNOLOGÍAS \*/)).toHaveValue('React, TypeScript');
-    expect(screen.getByText(`┌─ editando: ${project.name}`)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: `editando: ${project.name}` })).toBeInTheDocument();
   });
 
   it('eliminar pide confirmación y recién ahí llama a removeProject', async () => {

@@ -10,6 +10,13 @@ export interface SkillGroup {
   skills: SkillTag[];
 }
 
+export interface Screenshot {
+  url: string;
+  alt: string;
+  caption: string;
+  kind: 'desktop' | 'phone';
+}
+
 export interface Project {
   id: string;
   name: string;
@@ -19,6 +26,10 @@ export interface Project {
   repoUrl: string;
   imageUrl: string;
   imageAlt: string;
+  /** Detalle desplegable. Falta en borradores guardados por una versión anterior. */
+  problem?: string;
+  decisions?: string[];
+  screenshots?: Screenshot[];
   createdAt: string;
   updatedAt: string;
 }
@@ -31,6 +42,9 @@ export interface ProjectInput {
   repoUrl: string;
   imageUrl: string;
   imageAlt: string;
+  problem: string;
+  decisions: string[];
+  screenshots: Screenshot[];
 }
 
 export interface Message {

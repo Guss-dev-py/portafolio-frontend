@@ -3,6 +3,7 @@ import { relDateDays } from '../../../utils/date';
 import { AdminTableSkeleton } from '../AdminTableSkeleton';
 import { useProjectsPage } from './projectsContext';
 import { ReorderControls } from './ReorderControls';
+import { editButtonId } from './useProjectForm';
 import styles from '../admin.module.css';
 
 export function ProjectsTable() {
@@ -69,7 +70,7 @@ export function ProjectsTable() {
             </div>
             <span className={styles.rowDate}>{relDateDays(p.updatedAt)}</span>
             <div className={styles.tableActions}>
-              <button className={styles.btnEdit} onClick={() => form.openEdit(p)}>Editar</button>
+              <button id={editButtonId(p.id)} className={styles.btnEdit} onClick={() => form.openEdit(p)}>Editar</button>
               <button className={styles.btnDanger} onClick={() => deletion.request(p)}>Eliminar</button>
             </div>
           </div>

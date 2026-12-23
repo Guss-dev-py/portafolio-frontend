@@ -1,5 +1,8 @@
-import { useProjectsPage } from './projectsContext';
+import { ProjectField } from './ProjectField';
+import { FORM_HEADING_ID, LIMITS } from './projectForm';
 import { ProjectFormPreview } from './ProjectFormPreview';
+import { ProjectScreenshots } from './ProjectScreenshots';
+import { useProjectsPage } from './projectsContext';
 import styles from '../admin.module.css';
 
 export function ProjectForm() {
@@ -9,10 +12,12 @@ export function ProjectForm() {
   if (!open) return null;
 
   return (
-    <div className={styles.formCard}>
+    <section className={styles.formCard} aria-labelledby={FORM_HEADING_ID}>
       <div className={styles.formCardHead}>
-        <span>{editing ? `┌─ editando: ${editing.name}` : '┌─ nuevo proyecto'}</span>
-        <button type="button" className={styles.closeBtn} onClick={cancel}>✕</button>
+        <h2 id={FORM_HEADING_ID} tabIndex={-1}>
+          <span aria-hidden="true">┌─ </span>{editing ? `editando: ${editing.name}` : 'nuevo proyecto'}
+        </h2>
+        <button type="button" className={styles.closeBtn} aria-label="Cerrar formulario" onClick={cancel}>✕</button>
       </div>
 
       {restored && (
@@ -27,64 +32,27 @@ export function ProjectForm() {
 
       <form onSubmit={submit} noValidate className={styles.form}>
         <div className={styles.formGrid}>
-          <div className={styles.field}>
-            <label htmlFor="proj-name">NOMBRE *</label>
-            <input
-              id="proj-name"
-              value={data.name}
-              onChange={e => change('name', e.target.value)}
-              className={errors.name ? styles.inputErr : ''}
-            />
-            {errors.name && <span className={styles.fieldErr}>{errors.name}</span>}
-          </div>
-
-          <div className={styles.field}>
-            <label htmlFor="proj-url">URL DEL PROYECTO *</label>
-            <input
-              id="proj-url"
-              value={data.url}
-              onChange={e => change('url', e.target.value)}
-              placeholder="https://miproyecto.com"
-              className={errors.url ? styles.inputErr : ''}
-            />
-            {errors.url && <span className={styles.fieldErr}>{errors.url}</span>}
-          </div>
-
-          <div className={styles.field}>
-            <label htmlFor="proj-repoUrl">URL DEL REPO</label>
-            <input
-              id="proj-repoUrl"
-              value={data.repoUrl}
-              onChange={e => change('repoUrl', e.target.value)}
-              placeholder="https://github.com/..."
-              className={errors.repoUrl ? styles.inputErr : ''}
-            />
-            {errors.repoUrl && <span className={styles.fieldErr}>{errors.repoUrl}</span>}
-          </div>
-
-          <div className={`${styles.field} ${styles.formGridFull}`}>
-            <label htmlFor="proj-description">DESCRIPCIÓN *</label>
-            <textarea
-              id="proj-description"
-              value={data.description}
-              onChange={e => change('description', e.target.value)}
-              rows={3}
-              className={errors.description ? styles.inputErr : ''}
-            />
-            {errors.description && <span className={styles.fieldErr}>{errors.description}</span>}
-          </div>
-
-          <div className={`${styles.field} ${styles.formGridFull}`}>
-            <label htmlFor="proj-tech">
-              TECNOLOGÍAS * <span className={styles.fieldHint}>(separadas por coma)</span>
-            </label>
-            <input
-              id="proj-tech"
-              value={data.technologiesRaw}
-              onChange={e => change('technologiesRaw', e.target.value)}
-              placeholder="React, TypeScript, Node.js"
-              className={errors.technologies ? styles.inputErr : ''}
-            />
+          <ProjectField
+            name="name" label="NOMBRE *" error={errors.name}
+            value={data.name} onChange={v => change('name', v)}
+          />
+          <ProjectField
+            name="url" label="URL DEL PROYECTO *" error={errors.url} placeholder="https://miproyecto.com"
+            inputMode="url" value={data.url} onChange={v => change('url', v)}
+          />
+          <ProjectField
+            name="repoUrl" label="URL DEL REPO" error={errors.repoUrl} placeholder="https://github.com/..."
+            inputMode="url" value={data.repoUrl} onChange={v => change('repoUrl', v)}
+          />
+          <ProjectField
+            name="description" label="DESCRIPCIÓN *" error={errors.description} rows={3} full
+            value={data.description} onChange={v => change('description', v)}
+          />
+          <ProjectField
+            name="technologies" label="TECNOLOGÍAS *" hint="(separadas por coma)" error={errors.technologies} full
+            placeholder="React, TypeScript, Node.js"
+            value={data.technologiesRaw} onChange={v => change('technologiesRaw', v)}
+          >
             {data.technologies.length > 0 && (
               <div className={styles.chipPreview}>
                 {data.technologies.map(t => (
@@ -92,18 +60,11 @@ export function ProjectForm() {
                 ))}
               </div>
             )}
-            {errors.technologies && <span className={styles.fieldErr}>{errors.technologies}</span>}
-          </div>
-
-          <div className={styles.field}>
-            <label htmlFor="proj-imageUrl">URL IMAGEN</label>
-            <input
-              id="proj-imageUrl"
-              value={data.imageUrl}
-              onChange={e => change('imageUrl', e.target.value)}
-            />
-          </div>
-
+          </ProjectField>
+          <ProjectField
+            name="imageUrl" label="URL IMAGEN" error={errors.imageUrl}
+            value={data.imageUrl} onChange={v => change('imageUrl', v)}
+          />
           <div className={styles.field}>
             <label htmlFor="proj-imageFile">
               SUBIR IMAGEN <span className={styles.fieldHint}>(PNG/JPG/WEBP/GIF, máx 5MB)</span>
@@ -117,15 +78,24 @@ export function ProjectForm() {
             />
             {uploading && <span className={styles.fieldHint}>Subiendo...</span>}
           </div>
+          <ProjectField
+            name="imageAlt" label="ALT TEXTO" error={errors.imageAlt}
+            value={data.imageAlt} onChange={v => change('imageAlt', v)}
+          />
 
-          <div className={styles.field}>
-            <label htmlFor="proj-imageAlt">ALT TEXTO</label>
-            <input
-              id="proj-imageAlt"
-              value={data.imageAlt}
-              onChange={e => change('imageAlt', e.target.value)}
-            />
-          </div>
+          <p className={`${styles.formSection} ${styles.formGridFull}`}>
+            ── Detalle desplegable (opcional) ──
+          </p>
+          <ProjectField
+            name="problem" label="PROBLEMA" hint="(qué hacía falta resolver)" error={errors.problem} rows={3} full
+            value={data.problem} onChange={v => change('problem', v)}
+          />
+          <ProjectField
+            name="decisions" label="DECISIONES" hint={`(una por renglón, hasta ${LIMITS.decisions})`}
+            error={errors.decisions} rows={4} full
+            value={data.decisionsRaw} onChange={v => change('decisionsRaw', v)}
+          />
+          <ProjectScreenshots />
         </div>
 
         <ProjectFormPreview />
@@ -139,6 +109,6 @@ export function ProjectForm() {
           </button>
         </div>
       </form>
-    </div>
+    </section>
   );
 }
