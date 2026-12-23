@@ -37,12 +37,15 @@ function stableStringify(value: unknown): string {
  * recalcular y re-renderizar en cada tecla para responder una pregunta que
  * nadie está mirando todavía.
  *
- *   const dirty = useDirtyForm<FormData>();
+ *   const dirty = useDirtyForm<FormData>();   // o useDirtyForm(() => inicial)
  *   dirty.snapshot(initial);           // al abrir
  *   if (dirty.isDirty(data)) { ... }   // al cancelar
  */
-export function useDirtyForm<T>() {
-  const snapshotRef = useRef<string>('');
+export function useDirtyForm<T>(initial?: () => T) {
+  const snapshotRef = useRef<string | null>(null);
+  if (snapshotRef.current === null) {
+    snapshotRef.current = initial ? stableStringify(initial()) : '';
+  }
 
   /** Fija el punto de comparación. Llamar al abrir o al guardar. */
   const snapshot = useCallback((value: T) => {

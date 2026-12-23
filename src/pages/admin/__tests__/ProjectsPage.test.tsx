@@ -76,6 +76,7 @@ function renderPage(projectsApi: ProjectsApi) {
 describe('ProjectsPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    sessionStorage.clear();
   });
 
   it('property: renderiza una fila por proyecto y el total coincide', () => {

@@ -23,6 +23,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
 
   const form = useProjectForm({ addProject, editProject });
   const filters = useProjectFilters(projects, searchRef);
+  const { closeIfEditing } = form;
   const [pendingDelete, setPendingDelete] = useState<Project | null>(null);
 
   useEffect(() => {
@@ -47,13 +48,14 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
     if (!pendingDelete) return;
     try {
       await removeProject(pendingDelete.id);
+      closeIfEditing(pendingDelete.id);
       toast({ title: 'Proyecto eliminado', msg: pendingDelete.name, variant: 'ok' });
     } catch {
       toast({ title: 'Error', msg: 'No se pudo eliminar el proyecto', variant: 'danger' });
     } finally {
       setPendingDelete(null);
     }
-  }, [pendingDelete, removeProject, toast]);
+  }, [pendingDelete, removeProject, closeIfEditing, toast]);
 
   // Se reordena sobre la lista completa, no sobre `filtered`: el arrastre solo
   // se habilita cuando no hay filtros, así que los índices coinciden.

@@ -4,7 +4,7 @@ import styles from '../admin.module.css';
 
 export function ProjectForm() {
   const { form } = useProjectsPage();
-  const { open, editing, data, errors, submitting, uploading, change, submit, cancel, uploadFile } = form;
+  const { open, editing, data, errors, submitting, uploading, restored, change, submit, cancel, uploadFile } = form;
 
   if (!open) return null;
 
@@ -15,8 +15,14 @@ export function ProjectForm() {
         <button type="button" className={styles.closeBtn} onClick={cancel}>✕</button>
       </div>
 
+      {restored && (
+        <p className={styles.formNote} role="status">
+          Se recuperó lo que habías escrito sin guardar.
+        </p>
+      )}
+
       {errors.form && (
-        <div className={styles.formAlert}>{errors.form}</div>
+        <div className={styles.formAlert} role="alert">{errors.form}</div>
       )}
 
       <form onSubmit={submit} noValidate className={styles.form}>
@@ -125,8 +131,8 @@ export function ProjectForm() {
         <ProjectFormPreview />
 
         <div className={styles.formActions}>
-          <button type="submit" className={styles.btnPrimary} disabled={submitting}>
-            {submitting ? 'Guardando...' : editing ? '↵ Guardar cambios' : '↵ Crear proyecto'}
+          <button type="submit" className={styles.btnPrimary} disabled={submitting || uploading}>
+            {submitting ? 'Guardando...' : uploading ? 'Subiendo imagen...' : editing ? '↵ Guardar cambios' : '↵ Crear proyecto'}
           </button>
           <button type="button" className={styles.btnGhost} onClick={cancel}>
             Cancelar

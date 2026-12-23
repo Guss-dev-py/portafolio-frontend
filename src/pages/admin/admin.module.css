@@ -402,6 +402,14 @@
   color: var(--danger);
 }
 
+.formNote {
+  margin: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--fs-12);
+  color: var(--ink-dim);
+}
+
 .formAlert {
   border: 1px solid var(--danger);
   background: rgba(193,39,45,0.08);

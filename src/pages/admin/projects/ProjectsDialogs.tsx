@@ -11,7 +11,7 @@ export function ProjectsDialogs() {
         title="Descartar cambios"
         body={<>Hay cambios sin guardar en el formulario. ¿Descartarlos?</>}
         confirmLabel="Descartar"
-        onConfirm={form.close}
+        onConfirm={form.discard}
         onCancel={form.dismissDiscard}
       />
 
