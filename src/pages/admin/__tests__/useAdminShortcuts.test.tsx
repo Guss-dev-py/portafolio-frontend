@@ -62,6 +62,12 @@ describe('useAdminShortcuts', () => {
     expect(actions.focusSearch).not.toHaveBeenCalled();
   });
 
+  it('Ctrl+K no abre la paleta encima de otro diálogo, ni el buscador del navegador', () => {
+    render(<Host modal />);
+    expect(press('k', document.body, { ctrlKey: true })).toBe(false);
+    expect(actions.openPalette).not.toHaveBeenCalled();
+  });
+
   it('n crea, / busca y Ctrl+K abre la paleta también desde un campo', () => {
     render(<Host />);
     press('n'); press('/');

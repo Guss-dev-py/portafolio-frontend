@@ -43,7 +43,7 @@ export function useAdminShortcuts(actions: Actions) {
       if (e.ctrlKey || e.metaKey) {
         if (e.key.toLowerCase() === 'k') {
           e.preventDefault();
-          latest.current.openPalette();
+          if (!isModalOpen()) latest.current.openPalette();
         }
         return;
       }

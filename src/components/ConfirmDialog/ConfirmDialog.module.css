@@ -6,14 +6,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 16px;
 }
 
 .dialog {
   border: 1px solid var(--rule);
   background: var(--bg);
   box-shadow: var(--shadow-stamp-lg);
-  min-width: 400px;
+  min-width: min(400px, 100%);
   max-width: 520px;
+  max-height: 100%;
+  overflow: auto;
+  overflow-wrap: anywhere;
   font-family: var(--mono);
 }
 
