@@ -1,4 +1,5 @@
-import type { RefObject } from 'react';
+import { useRef, useState, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
 import { m } from 'framer-motion';
 import { skillGroups } from '../../../data/skills';
 import { itbaCertificate as cert, formatIssued } from '../../../data/education';
@@ -16,6 +17,13 @@ export function AboutSection() {
   const reduced = useReducedMotion();
   const { ref, isInView } = useInView();
   const animate = reduced || isInView ? 'visible' : 'hidden';
+  const [expanded, setExpanded] = useState(false);
+  const restRef = useRef<HTMLParagraphElement>(null);
+
+  const readMore = () => {
+    flushSync(() => setExpanded(true));
+    restRef.current?.focus({ preventScroll: true });
+  };
 
   return (
     <section id="sobre" className={styles.section} aria-label="Sobre mí" ref={ref as RefObject<HTMLElement>}>
@@ -40,12 +48,27 @@ export function AboutSection() {
           <m.p className={styles.bioPara} variants={fadeUp}>
             Mi interés por la programación nació con mis primeros ejercicios en Python. Lo que comenzó como curiosidad rápidamente se convirtió en el deseo de comprender cómo se construyen las herramientas digitales que utilizamos todos los días. Descubrir que podía transformar una idea en un programa, una aplicación web o un sistema completo fue lo que me impulsó a seguir aprendiendo y a interesarme también por áreas como la ciberseguridad.
           </m.p>
-          <m.p className={styles.bioPara} variants={fadeUp}>
-            Actualmente curso el segundo año de <strong>Ingeniería Informática en la UNPAZ</strong> y desarrollo proyectos full stack, tiendas de comercio electrónico y sistemas adaptados a necesidades específicas. Trabajo con tecnologías como React, TypeScript, Node.js, Express, Python y PostgreSQL, complementándolas con herramientas de infraestructura como Docker, Nginx y Linux. Lo que más disfruto del desarrollo es aplicar la creatividad dentro de un proceso técnico para convertir una necesidad abstracta en una solución real, funcional y útil para quien la utiliza.
-          </m.p>
-          <m.p className={styles.bioPara} variants={fadeUp}>
-            Fuera de la tecnología, disfruto de la pesca, el trekking, la música, tocar la guitarra y compartir un mate. También intento mantener un equilibrio entre la universidad, mis proyectos, el gimnasio y el tiempo con amigos. Mi objetivo profesional es continuar creciendo como desarrollador, especializarme en <strong>ciberseguridad</strong> y participar en proyectos de gran escala dentro de una empresa donde pueda asumir desafíos cada vez más complejos.
-          </m.p>
+          <div id="bio-rest" className={`${styles.bioRest} ${expanded ? '' : styles.bioRestCollapsed}`}>
+            <m.p className={styles.bioPara} variants={fadeUp} ref={restRef} tabIndex={-1}>
+              Actualmente curso el segundo año de <strong>Ingeniería Informática en la UNPAZ</strong> y desarrollo proyectos full stack, tiendas de comercio electrónico y sistemas adaptados a necesidades específicas. Trabajo con tecnologías como React, TypeScript, Node.js, Express, Python y PostgreSQL, complementándolas con herramientas de infraestructura como Docker, Nginx y Linux. Lo que más disfruto del desarrollo es aplicar la creatividad dentro de un proceso técnico para convertir una necesidad abstracta en una solución real, funcional y útil para quien la utiliza.
+            </m.p>
+            <m.p className={styles.bioPara} variants={fadeUp}>
+              Fuera de la tecnología, disfruto de la pesca, el trekking, la música, tocar la guitarra y compartir un mate. También intento mantener un equilibrio entre la universidad, mis proyectos, el gimnasio y el tiempo con amigos. Mi objetivo profesional es continuar creciendo como desarrollador, especializarme en <strong>ciberseguridad</strong> y participar en proyectos de gran escala dentro de una empresa donde pueda asumir desafíos cada vez más complejos.
+            </m.p>
+          </div>
+          {/* Solo se ve en el teléfono, donde la bio ocupaba casi dos pantallas
+              antes de los proyectos. */}
+          {!expanded && (
+            <button
+              type="button"
+              className={styles.readMore}
+              aria-expanded={false}
+              aria-controls="bio-rest"
+              onClick={readMore}
+            >
+              Seguir leyendo <span aria-hidden="true">+</span>
+            </button>
+          )}
         </m.div>
 
         {/* Right: Meta blocks */}
