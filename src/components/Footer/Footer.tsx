@@ -1,10 +1,13 @@
 import { scrollToSection as scrollTo } from '../../utils/scroll';
+import { usePublicWorkStatus } from '../../hooks/workStatusContext';
+import { STATUS_SENTENCE } from '../../data/workStatus';
 import { useToast } from '../Toast/toastContext';
 import { version } from '../../../package.json';
 import styles from './Footer.module.css';
 
 export function Footer() {
   const { toast } = useToast();
+  const { status } = usePublicWorkStatus();
   const yr = new Date().getFullYear();
 
   const copyEmail = async () => {
@@ -25,7 +28,7 @@ export function Footer() {
           <div className={styles.brandSub}><em>Freire.</em></div>
           <p className={styles.tagline}>
             FullStack developer · Buenos Aires, AR.<br />
-            Disponible para freelance y full-time.<br />
+            {status && <>{STATUS_SENTENCE[status]}<br /></>}
             Construyo productos digitales limpios y escalables.
           </p>
         </div>

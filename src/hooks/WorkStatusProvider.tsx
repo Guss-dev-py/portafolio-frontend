@@ -11,7 +11,7 @@ import { WorkStatusContext } from './workStatusContext';
  * aparte porque además escribe.
  */
 export function WorkStatusProvider({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<WorkStatus>('open');
+  const [status, setStatus] = useState<WorkStatus | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

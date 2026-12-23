@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
 import { useReducedMotion } from '../../../motion/hooks/useReducedMotion';
-import type { WorkStatus } from '../../../api/status';
 import { usePublicWorkStatus } from '../../../hooks/workStatusContext';
 import { STATUS_LINE, STATUS_LABEL } from '../../../data/workStatus';
 import styles from './HeroSection.module.css';
@@ -12,7 +11,7 @@ interface ScriptLine {
   href?: string;
 }
 
-function buildScript(status: WorkStatus): ScriptLine[] {
+function buildScript(statusLine: string): ScriptLine[] {
   return [
     { type: 'cmd',   text: 'whoami' },
     { type: 'out',   text: 'augusto.freire - fullstack developer · buenos aires, ar' },
@@ -29,7 +28,7 @@ function buildScript(status: WorkStatus): ScriptLine[] {
     { type: 'out',   text: 'vite        python                   linux' },
     { type: 'blank' },
     { type: 'cmd',   text: 'status' },
-    { type: 'out_h', text: STATUS_LINE[status] },
+    { type: 'out_h', text: statusLine },
     { type: 'out',   text: '> ubicación: buenos aires, AR (GMT-3)' },
     { type: 'out',   text: '> estudios:  ing. informática · UNPAZ' },
     { type: 'out',   text: '> focos:     fintech · saas b2b · ciberseguridad' },
@@ -56,7 +55,7 @@ const DELAY_MAP: Record<string, number> = {
  * Se deriva de `buildScript` en lugar de escribirse a mano para que no puedan
  * quedar desincronizados.
  */
-const LINE_DELAYS: number[] = buildScript('open').map(l => DELAY_MAP[l.type] ?? 90);
+const LINE_DELAYS: number[] = buildScript('').map(l => DELAY_MAP[l.type] ?? 90);
 
 function useTimestamp() {
   const [ts, setTs] = useState(() => {
@@ -75,8 +74,9 @@ function useTimestamp() {
 
 export function HeroSection() {
   const reduced = useReducedMotion();
-  const { status: workStatus } = usePublicWorkStatus();
-  const script = buildScript(workStatus);
+  const { status: workStatus, loading } = usePublicWorkStatus();
+  const unknown = loading ? 'consultando…' : 'sin datos por ahora';
+  const script = buildScript(workStatus ? STATUS_LINE[workStatus] : `> ${unknown}`);
   const [visibleCount, setVisibleCount] = useState(reduced ? LINE_DELAYS.length : 0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const timestamp = useTimestamp();
@@ -168,8 +168,8 @@ export function HeroSection() {
             <div className={styles.dataCell}>
               <span className={styles.dataKey}>STATUS</span>
               <span className={styles.dataVal}>
-                <span className={`${styles.statusDot} ${styles[`statusDot_${workStatus}`]}`} />
-                {STATUS_LABEL[workStatus]}
+                {workStatus && <span className={`${styles.statusDot} ${styles[`statusDot_${workStatus}`]}`} />}
+                {workStatus ? STATUS_LABEL[workStatus] : unknown}
               </span>
             </div>
             <div className={styles.dataCell}>

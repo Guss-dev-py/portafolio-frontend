@@ -4,7 +4,8 @@ import { createContext, use } from 'react';
 import type { WorkStatus } from '../api/status';
 
 export interface PublicWorkStatus {
-  status: WorkStatus;
+  /** `null` mientras no se sabe: esperando la respuesta, o si la API no contestó. */
+  status: WorkStatus | null;
   /** `true` hasta que responde `GET /api/status`. */
   loading: boolean;
 }

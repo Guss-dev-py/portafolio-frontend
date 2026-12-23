@@ -24,3 +24,10 @@ export const STATUS_LABEL: Record<WorkStatus, string> = {
   working:  'Working · con demoras',
   occupied: 'Occupied',
 };
+
+/** La misma idea en prosa, para el pie. */
+export const STATUS_SENTENCE: Record<WorkStatus, string> = {
+  open:     'Disponible para freelance y full-time.',
+  working:  'En un proyecto: respondo con demoras.',
+  occupied: 'No disponible por ahora.',
+};
