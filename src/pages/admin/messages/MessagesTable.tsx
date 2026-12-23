@@ -1,5 +1,6 @@
 import { useMessagesPage } from './messagesContext';
 import { MessageRow } from './MessageRow';
+import { LIST_ID } from './useMessageSelection';
 import styles from '../admin.module.css';
 
 export function MessagesTable() {
@@ -7,7 +8,7 @@ export function MessagesTable() {
   const { filtered, search, filter } = filters;
 
   return (
-    <div className={styles.msgTable}>
+    <div id={LIST_ID} className={styles.msgTable} role="region" aria-label="Lista de mensajes" tabIndex={-1}>
       <div className={`${styles.msgRow} ${styles.msgHead}`}>
         <input
           type="checkbox"

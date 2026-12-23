@@ -337,6 +337,8 @@
   color: var(--ink-mute);
   font-size: var(--fs-12);
   cursor: pointer;
+  min-width: 24px;
+  min-height: 24px;
   padding: 2px 6px;
   transition: color var(--t-base);
 }
@@ -388,7 +390,25 @@
   text-transform: lowercase;
 }
 
+.formCardHead h2 {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 16px;
+}
+
+/* Reciben el foco para avisar dónde quedó la página: no son controles. */
+.formCardHead h2:focus,
+.pageTitle:focus,
+.detailPane:focus,
+.msgTable:focus {
+  outline: none;
+}
+
 .closeBtn {
+  min-width: 24px;
+  min-height: 24px;
   background: none;
   border: none;
   color: var(--ink-mute);
@@ -448,6 +468,53 @@
   letter-spacing: var(--ls-wider);
 }
 
+.formSection {
+  margin: 8px 0 0;
+  font-size: var(--fs-11);
+  color: var(--ink-mute);
+}
+
+/* Capturas del detalle desplegable */
+.shots {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--hairline);
+}
+
+.shots legend {
+  padding: 0 6px;
+  font-size: var(--fs-11);
+  color: var(--ink-mute);
+  letter-spacing: var(--ls-wider);
+}
+
+.shot {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.shotThumb {
+  width: 100%;
+  height: 90px;
+  object-fit: cover;
+  object-position: top;
+  border: 1px solid var(--rule);
+}
+
+.shotFields {
+  display: grid;
+  grid-template-columns: 2fr 1fr 140px;
+  gap: 12px;
+}
+
 .fieldHint {
   text-transform: none;
   letter-spacing: 0;
@@ -460,7 +527,9 @@
    débil —1px de hairline a tinta— y el formulario público ya había tomado esta
    misma decisión. Con `outline: none` el foco de teclado quedaba sin marcar. */
 .field input,
-.field textarea {
+.field textarea,
+.field select {
+  min-width: 0;
   padding: 8px 10px;
   border: 1px solid var(--hairline);
   background: var(--bg);
@@ -473,7 +542,8 @@
 }
 
 .field input:focus,
-.field textarea:focus {
+.field textarea:focus,
+.field select:focus {
   border-color: var(--ink);
 }
 
@@ -754,8 +824,11 @@
 }
 
 .msgRow {
+  --msg-check: 24px;
+  --msg-x: 32px;
+  position: relative;
   display: grid;
-  grid-template-columns: 24px 40px 16px 1fr 1.2fr 100px 90px 32px;
+  grid-template-columns: var(--msg-check) 40px 16px 1fr 1.2fr 100px 90px var(--msg-x);
   align-items: center;
   padding: 10px 12px;
   border-bottom: 1px solid var(--hairline);
@@ -777,10 +850,6 @@
   cursor: default;
 }
 
-.msgRow:not(.msgHead) {
-  cursor: pointer;
-}
-
 .msgRow:not(.msgHead):hover {
   background: var(--bg-1);
 }
@@ -790,9 +859,65 @@
   background: var(--bg-2);
 }
 
-.unreadRow .msgName {
-  font-weight: 700;
+/* Sobre --bg-2 el gris tenue da 3,9:1. */
+.selectedRow,
+.detailHead {
+  --ink-mute: var(--ink-dim);
+}
+
+.selectedRow .pillUnread,
+.detailHead .pillUnread {
+  background: transparent;
+}
+
+/* El nombre es el botón; `::after` lleva su área a toda la fila. La casilla y
+   la ✕ quedan por encima. */
+.msgOpen {
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.msgOpen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.msgOpen:focus-visible {
+  outline: none;
+}
+
+.msgOpen:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.msgRow .rowCheck,
+.msgRow .btnDangerSm {
+  position: relative;
+  z-index: 2;
+}
+
+.unreadRow .msgOpen {
+  font-weight: 700;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .statusDot {
@@ -801,17 +926,6 @@
 }
 .statusDotUnread { color: var(--accent); }
 .statusDotRead   { color: var(--ink-mute); }
-
-.msgName {
-  color: var(--ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.bold {
-  font-weight: 700;
-}
 
 .msgEmail {
   color: var(--ink-mute);
@@ -838,7 +952,7 @@
 
 .pillUnread {
   background: rgba(193,39,45,0.1);
-  color: var(--danger);
+  color: var(--accent-text);
   border: 1px solid rgba(193,39,45,0.3);
 }
 
@@ -846,6 +960,22 @@
   background: transparent;
   color: var(--ink-mute);
   border: 1px solid var(--hairline);
+}
+
+/* Solo donde el detalle queda debajo de la lista */
+.backToList {
+  display: none;
+  padding: 10px 16px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--fs-12);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
 }
 
 /* Detail pane */
@@ -891,6 +1021,12 @@
   align-self: center;
 }
 
+.metaVal,
+.metaLink {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .metaVal {
   color: var(--ink);
 }
@@ -921,6 +1057,7 @@
   color: var(--ink-dim);
   line-height: var(--lh-loose);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   flex: 1;
 }
 
@@ -1019,11 +1156,20 @@
     grid-template-columns: 1fr;
   }
 
+  /* El encabezado oculta las mismas dos celdas que las filas. */
   .msgRow {
-    grid-template-columns: 22px 32px 14px 1fr 80px 26px;
+    grid-template-columns: var(--msg-check) 28px 12px minmax(0, 1fr) 84px var(--msg-x);
   }
   .msgEmail,
-  .msgDate { display: none; }
+  .msgDate,
+  .msgHead > :nth-child(5),
+  .msgHead > :nth-child(6) { display: none; }
+
+  .msgTable { border-right: none; }
+
+  .backToList { display: block; }
+
+  .shotFields { grid-template-columns: 1fr; }
 }
 
 /* En el celular la fila pasa a ficha: número y nombre arriba; tecnologías y
@@ -1037,6 +1183,30 @@
   .tableHead { display: none; }
   .rowTech,
   .tableActions { grid-column: 2 / -1; }
+
+  .formGrid { grid-template-columns: minmax(0, 1fr); }
+
+  .headerActions,
+  .previewRow { flex-wrap: wrap; }
+  .headerActions { flex-shrink: 1; }
+
+  .previewTech { flex-wrap: wrap; }
+
+  .shot { grid-template-columns: 72px minmax(0, 1fr); }
+  .shotThumb { height: 96px; }
+  .shot > .btnDanger { grid-column: 2; justify-self: start; }
+
+  /* El detalle no entraba en la tercera columna y se perdía. */
+  .logRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+  .logAction { order: -1; }
+  .logDetail {
+    grid-column: 1 / -1;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 /* ─── REORDENAMIENTO POR ARRASTRE ─────────────────────────────────────
@@ -1080,6 +1250,19 @@
     width: 32px;
     height: 32px;
   }
+
+  .msgRow {
+    --msg-check: 32px;
+    --msg-x: 44px;
+  }
+
+  .closeBtn,
+  .btnDangerSm { min-width: 44px; }
+
+  .closeBtn,
+  .btnPrimary,
+  .btnGhost,
+  .backToList { min-height: 44px; }
 
   .dragHandle {
     min-height: 44px;

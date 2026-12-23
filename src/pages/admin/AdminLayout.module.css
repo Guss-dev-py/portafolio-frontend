@@ -3,6 +3,8 @@
   display: grid;
   grid-template-rows: 28px 1fr 24px;
   height: 100vh;
+  /* En Safari de iPhone 100vh incluye lo que tapa su barra y cortaba la de estado. */
+  height: 100dvh;
   overflow: hidden;
   background: var(--bg);
   font-family: var(--mono);
@@ -154,6 +156,35 @@
     z-index: calc(var(--z-dialog) - 1);
     background: rgba(0, 0, 0, 0.45);
   }
+}
+
+/* En el teléfono no entran la fecha, la ruta ni el tiempo de sesión, y quedaban
+   cortados a la mitad. */
+@media (max-width: 600px) {
+  .menuInfo,
+  .wideOnly { display: none; }
+}
+
+/* Con el dedo, el botón del menú necesita 44px y la barra tiene que darle lugar. */
+@media (max-width: 800px) and (pointer: coarse) {
+  .layout { grid-template-rows: 44px 1fr 24px; }
+
+  .menuToggle {
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+    border-width: 0;
+  }
+
+  .themeToggle {
+    align-items: center;
+    min-height: 36px;
+  }
+
+  .navLink,
+  .logoutBtn { min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -340,6 +371,11 @@
   min-width: 0;
   overflow-y: auto;
   background: var(--bg);
+}
+
+/* Recibe el foco al navegar desde el cajón: no es un control, no lleva anillo. */
+.main:focus {
+  outline: none;
 }
 
 /* ── Statusbar ───────────────────────────────────────────────── */

@@ -6,6 +6,7 @@ import { useToast } from '../../../components/Toast/toastContext';
 import { useReorderDrag } from '../../../motion/hooks/useReorderDrag';
 import { ProjectsPageContext, type ProjectsPageValue } from './projectsContext';
 import { useProjectFilters } from './useProjectFilters';
+import { useFocusRequest } from '../../../hooks/useFocusRequest';
 import { useProjectForm } from './useProjectForm';
 
 /**
@@ -17,19 +18,20 @@ import { useProjectForm } from './useProjectForm';
  * de la lista ya filtrada y si el arrastre está habilitado.
  */
 export function ProjectsProvider({ children }: { children: ReactNode }) {
-  const { searchRef, setOpenCreateHandler, projectsApi } = useAdminContext();
+  const { searchRef, setOpenFormHandler, projectsApi } = useAdminContext();
   const { projects, loading, error, addProject, editProject, removeProject, reorder } = projectsApi;
   const { toast } = useToast();
 
   const form = useProjectForm({ addProject, editProject });
   const filters = useProjectFilters(projects, searchRef);
-  const { closeIfEditing } = form;
+  const { closeIfEditing, openCreate, openEdit } = form;
+  const focusOn = useFocusRequest();
   const [pendingDelete, setPendingDelete] = useState<Project | null>(null);
 
   useEffect(() => {
-    setOpenCreateHandler(form.openCreate);
-    return () => setOpenCreateHandler(null);
-  }, [setOpenCreateHandler, form.openCreate]);
+    setOpenFormHandler(project => (project ? openEdit(project) : openCreate()));
+    return () => setOpenFormHandler(null);
+  }, [setOpenFormHandler, openCreate, openEdit]);
 
   const requestDelete = useCallback((project: Project) => setPendingDelete(project), []);
   const cancelDelete = useCallback(() => setPendingDelete(null), []);
@@ -50,12 +52,14 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
       await removeProject(pendingDelete.id);
       closeIfEditing(pendingDelete.id);
       toast({ title: 'Proyecto eliminado', msg: pendingDelete.name, variant: 'ok' });
+      // El botón que abrió el diálogo se fue con su fila.
+      focusOn(['page-title']);
     } catch {
       toast({ title: 'Error', msg: 'No se pudo eliminar el proyecto', variant: 'danger' });
     } finally {
       setPendingDelete(null);
     }
-  }, [pendingDelete, removeProject, closeIfEditing, toast]);
+  }, [pendingDelete, removeProject, closeIfEditing, focusOn, toast]);
 
   // Se reordena sobre la lista completa, no sobre `filtered`: el arrastre solo
   // se habilita cuando no hay filtros, así que los índices coinciden.

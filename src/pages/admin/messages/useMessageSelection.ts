@@ -1,9 +1,17 @@
 import { useCallback, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { Message } from '../../../types';
 import type { AdminContextValue } from '../adminContext';
 import { useToast } from '../../../components/Toast/toastContext';
 
 type MessagesApi = AdminContextValue['messagesApi'];
+
+/** Con este ancho el detalle queda debajo de la lista (mismo corte que el CSS). */
+const STACKED = '(max-width: 900px)';
+
+export const DETAIL_ID = 'msg-detail';
+export const LIST_ID = 'msg-list';
+export const messageButtonId = (id: string) => `msg-${id}`;
 
 interface Options {
   readMessage: MessagesApi['readMessage'];
@@ -19,7 +27,12 @@ export function useMessageSelection({ readMessage, restore }: Options) {
   const [selected, setSelected] = useState<Message | null>(null);
 
   const select = useCallback(async (msg: Message) => {
-    setSelected(msg);
+    flushSync(() => setSelected(msg));
+    if (window.matchMedia?.(STACKED).matches) {
+      const detail = document.getElementById(DETAIL_ID);
+      detail?.scrollIntoView({ block: 'start' });
+      detail?.focus({ preventScroll: true });
+    }
     if (msg.status === 'unread') {
       try {
         const updated = await readMessage(msg.id);
@@ -46,6 +59,14 @@ export function useMessageSelection({ readMessage, restore }: Options) {
     }
   }, [restore, toast]);
 
+  /** Al botón del mensaje abierto; si el filtro ya no lo muestra, a la lista. */
+  const backToList = useCallback(() => {
+    const id = selected && messageButtonId(selected.id);
+    const target = (id ? document.getElementById(id) : null) ?? document.getElementById(LIST_ID);
+    target?.scrollIntoView({ block: 'center' });
+    target?.focus({ preventScroll: true });
+  }, [selected]);
+
   /** Cierra el detalle si el mensaje abierto es uno de los que se fueron. */
   const clearIfSelected = useCallback((ids: Set<string> | string) => {
     setSelected(prev => {
@@ -55,5 +76,5 @@ export function useMessageSelection({ readMessage, restore }: Options) {
     });
   }, []);
 
-  return { selected, select, markRead, restoreMessage, clearIfSelected };
+  return { selected, select, markRead, restoreMessage, clearIfSelected, backToList };
 }

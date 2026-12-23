@@ -29,8 +29,8 @@ let openCreate: (() => void) | null = null;
 function renderPage(over: Partial<AdminContextValue['projectsApi']> = {}) {
   const ctx = {
     searchRef: { current: null },
-    requestOpenCreate: vi.fn(),
-    setOpenCreateHandler: (fn: (() => void) | null) => { openCreate = fn; },
+    requestOpenForm: vi.fn(),
+    setOpenFormHandler: (fn: (() => void) | null) => { openCreate = fn; },
     projectsApi: {
       projects: [project(1), project(2)], loading: false, error: null, refetch: vi.fn(),
       addProject: vi.fn(async () => project(9)), editProject: vi.fn(async () => project(1)),

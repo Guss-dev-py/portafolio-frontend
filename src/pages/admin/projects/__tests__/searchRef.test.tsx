@@ -20,8 +20,8 @@ import ProjectsPage from '../../ProjectsPage';
 function renderWithSearchRef(searchRef: AdminContextValue['searchRef']) {
   const ctx = {
     searchRef,
-    requestOpenCreate: vi.fn(),
-    setOpenCreateHandler: vi.fn(),
+    requestOpenForm: vi.fn(),
+    setOpenFormHandler: vi.fn(),
     projectsApi: {
       projects: [], loading: false, error: null, refetch: vi.fn(),
       addProject: vi.fn(), editProject: vi.fn(), removeProject: vi.fn(), reorder: vi.fn(),

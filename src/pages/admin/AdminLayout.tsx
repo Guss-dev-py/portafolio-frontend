@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
+import { flushSync } from 'react-dom';
 import { AnimatePresence, m } from 'framer-motion';
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { scrimFade } from '../../motion/variants';
@@ -8,6 +9,8 @@ import { apiClient } from '../../api/client';
 import { AdminContext } from './adminContext';
 import { AdminThemeToggle } from './AdminThemeToggle';
 import { CommandPalette } from './CommandPalette';
+import type { Project } from '../../types';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useUnreadTitle } from '../../hooks/useUnreadTitle';
 import { ADMIN_BASE } from '../../config/adminRoutes';
 import { endSession } from './endSession';
@@ -56,26 +59,54 @@ export function AdminLayout() {
   // llamar funciones impuras o leer refs durante el render viola las reglas de React.
   const [startTime] = useState(() => Date.now());
   const searchRef = useRef<HTMLInputElement | null>(null);
-  const openCreateRef = useRef<(() => void) | null>(null);
-  const createPending = useRef(false);
+  const openFormRef = useRef<((project?: Project) => void) | null>(null);
+  const pendingOpen = useRef<{ project?: Project } | null>(null);
 
-  const setOpenCreateHandler = useCallback((fn: (() => void) | null) => {
-    openCreateRef.current = fn;
-    if (fn && createPending.current) {
-      createPending.current = false;
-      fn();
+  const setOpenFormHandler = useCallback((fn: ((project?: Project) => void) | null) => {
+    openFormRef.current = fn;
+    if (fn && pendingOpen.current) {
+      const { project } = pendingOpen.current;
+      pendingOpen.current = null;
+      fn(project);
     }
   }, []);
 
   /** Desde otra página, el formulario se abre cuando la de proyectos esté lista. */
-  const requestOpenCreate = useCallback(() => {
-    if (openCreateRef.current) {
-      openCreateRef.current();
+  const requestOpenForm = useCallback((project?: Project) => {
+    if (openFormRef.current) {
+      openFormRef.current(project);
       return;
     }
-    createPending.current = true;
+    pendingOpen.current = { project };
     navigate(`${ADMIN_BASE}/projects`);
   }, [navigate]);
+
+  // En el teléfono la navegación es un cajón que tapa la página: abierto, es lo
+  // único que se puede usar; cerrado, no recibe foco.
+  const isDrawer = useMediaQuery('(max-width: 800px)');
+  const drawerOpen = isDrawer && sidebarOpen;
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+
+  const openDrawer = () => {
+    flushSync(() => setSidebarOpen(true));
+    navRef.current?.querySelector('a')?.focus();
+  };
+
+  const closeDrawer = useCallback((focusNext: HTMLElement | null) => {
+    flushSync(() => setSidebarOpen(false));
+    focusNext?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeDrawer(toggleRef.current);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [drawerOpen, closeDrawer]);
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
@@ -100,7 +131,7 @@ export function AdminLayout() {
       navigate(`${ADMIN_BASE}/projects`);
       setTimeout(() => searchRef.current?.focus(), 80);
     },
-    createProject: requestOpenCreate,
+    createProject: () => requestOpenForm(),
     openPalette: () => setPaletteOpen(true),
   });
 
@@ -112,15 +143,16 @@ export function AdminLayout() {
   const routeLabel = location.pathname.replace('/admin', '') || '/';
 
   return (
-    <AdminContext value={{ searchRef, requestOpenCreate, setOpenCreateHandler, projectsApi, messagesApi }}>
+    <AdminContext value={{ searchRef, requestOpenForm, setOpenFormHandler, projectsApi, messagesApi }}>
       <div className={styles.layout}>
-        <div className={styles.menubar}>
+        <header className={styles.menubar}>
           <button
+            ref={toggleRef}
             type="button"
             className={styles.menuToggle}
-            aria-label={sidebarOpen ? 'Cerrar navegación' : 'Abrir navegación'}
-            aria-expanded={sidebarOpen}
-            onClick={() => setSidebarOpen(v => !v)}
+            aria-label={drawerOpen ? 'Cerrar navegación' : 'Abrir navegación'}
+            aria-expanded={drawerOpen}
+            onClick={() => (drawerOpen ? closeDrawer(toggleRef.current) : openDrawer())}
           >
             ≡
           </button>
@@ -130,16 +162,16 @@ export function AdminLayout() {
           <span className={styles.menuInfo}>
             augusto@portafolio · {formatDate(now)} · {formatTime(now)}
           </span>
-        </div>
+        </header>
 
         <div className={styles.workspace}>
           {/* El aside ya transiciona por CSS; lo que faltaba era que el scrim
               se desvaneciera en vez de desaparecer de golpe. */}
           <AnimatePresence>
-            {sidebarOpen && (
+            {drawerOpen && (
               <m.div
                 className={styles.sideBackdrop}
-                onClick={() => setSidebarOpen(false)}
+                onClick={() => closeDrawer(toggleRef.current)}
                 aria-hidden="true"
                 variants={scrimFade}
                 initial="hidden"
@@ -148,7 +180,10 @@ export function AdminLayout() {
               />
             )}
           </AnimatePresence>
-          <aside className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ''}`}>
+          <aside
+            className={`${styles.sidebar} ${drawerOpen ? styles.sidebarOpen : ''}`}
+            inert={isDrawer && !sidebarOpen}
+          >
             <div className={styles.sideHead}>
               <p className={styles.sideEyebrow}>SESIÓN ACTIVA</p>
               <p className={styles.sideName}>◆ augusto</p>
@@ -156,8 +191,12 @@ export function AdminLayout() {
             </div>
 
             <p className={styles.sideSection}>── Navegación ──</p>
-            {/* Cerrar el drawer (mobile) al tocar cualquier link: event-driven, sin effect */}
-            <nav className={styles.nav} aria-label="Navegación del panel" onClick={() => setSidebarOpen(false)}>
+            <nav
+              ref={navRef}
+              className={styles.nav}
+              aria-label="Navegación del panel"
+              onClick={() => { if (drawerOpen) closeDrawer(mainRef.current); }}
+            >
               <NavLink to="/admin/projects" className={navClass}>
                 <span className={styles.glyph}>[P]</span> Proyectos
               </NavLink>
@@ -235,7 +274,7 @@ export function AdminLayout() {
             </div>
           </aside>
 
-          <main className={styles.main}>
+          <main ref={mainRef} className={styles.main} tabIndex={-1} inert={drawerOpen}>
             <Outlet />
           </main>
 
@@ -243,19 +282,19 @@ export function AdminLayout() {
           {paletteOpen && <CommandPalette open onClose={() => setPaletteOpen(false)} />}
         </div>
 
-        <div className={styles.statusbar}>
+        <footer className={styles.statusbar}>
           <span className={health === null || health.api ? styles.statusConn : styles.statusErr}>
             {health === null ? '○ CONECTANDO' : health.api ? '● CONECTADO' : '○ SIN CONEXIÓN'}
           </span>
-          <span className={styles.statusSep} aria-hidden="true">·</span>
-          <span>RUTA: /admin{routeLabel}</span>
+          <span className={`${styles.statusSep} ${styles.wideOnly}`} aria-hidden="true">·</span>
+          <span className={styles.wideOnly}>RUTA: /admin{routeLabel}</span>
           <span className={styles.statusSep} aria-hidden="true">·</span>
           <span>PROY: {projects.length}</span>
           <span className={styles.statusSep} aria-hidden="true">·</span>
           <span>MSG: {messages.length} ({unreadCount} no leídos)</span>
-          <span className={styles.statusSep} aria-hidden="true">·</span>
-          <span>UPTIME: {formatUptime(now.getTime() - startTime)}</span>
-        </div>
+          <span className={`${styles.statusSep} ${styles.wideOnly}`} aria-hidden="true">·</span>
+          <span className={styles.wideOnly}>UPTIME: {formatUptime(now.getTime() - startTime)}</span>
+        </footer>
       </div>
     </AdminContext>
   );

@@ -1,6 +1,7 @@
 import { useMessagesPage } from './messagesContext';
 import { formatDate } from './messageLinks';
 import { asciiBox } from '../../../utils/asciiBox';
+import { DETAIL_ID } from './useMessageSelection';
 import { ActiveMessageActions, TrashedMessageActions } from './MessageDetailActions';
 import styles from '../admin.module.css';
 
@@ -32,7 +33,15 @@ export function MessageDetail() {
   const isUnread = selected.status === 'unread';
 
   return (
-    <div className={styles.detailPane}>
+    <section
+      id={DETAIL_ID}
+      className={styles.detailPane}
+      aria-label={`Mensaje de ${selected.name}`}
+      tabIndex={-1}
+    >
+      <button type="button" className={styles.backToList} onClick={selection.backToList}>
+        ↑ Volver a la lista
+      </button>
       <div className={styles.detailHead}>
         <span>MSG · {selected.id.slice(0, 8)}</span>
         <span className={`${styles.statusPill} ${isUnread ? styles.pillUnread : styles.pillRead}`}>
@@ -60,6 +69,6 @@ export function MessageDetail() {
           ? <TrashedMessageActions msg={selected} />
           : <ActiveMessageActions msg={selected} />}
       </div>
-    </div>
+    </section>
   );
 }

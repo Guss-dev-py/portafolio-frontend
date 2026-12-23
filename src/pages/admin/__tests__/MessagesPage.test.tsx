@@ -49,8 +49,8 @@ function makeMessagesApi(messages: Message[], overrides: Partial<MessagesApi> = 
 function renderPage(messagesApi: MessagesApi) {
   const ctx: AdminContextValue = {
     searchRef: { current: null },
-    requestOpenCreate: vi.fn(),
-    setOpenCreateHandler: vi.fn(),
+    requestOpenForm: vi.fn(),
+    setOpenFormHandler: vi.fn(),
     projectsApi: {
       projects: [],
       loading: false,
@@ -89,8 +89,8 @@ describe('MessagesPage', () => {
               <AdminContext.Provider
                 value={{
                   searchRef: { current: null },
-                  requestOpenCreate: vi.fn(),
-                  setOpenCreateHandler: vi.fn(),
+                  requestOpenForm: vi.fn(),
+                  setOpenFormHandler: vi.fn(),
                   projectsApi: {} as AdminContextValue['projectsApi'],
                   messagesApi: makeMessagesApi(messages),
                 }}
