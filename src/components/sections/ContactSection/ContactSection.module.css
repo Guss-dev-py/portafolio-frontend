@@ -83,7 +83,7 @@
 
 .caLink {
   display: grid;
-  grid-template-columns: 88px 1fr auto;
+  grid-template-columns: 88px minmax(0, 1fr) auto;
   align-items: center;
   padding: 20px 4px;
   border-bottom: 1px solid var(--rule);
@@ -136,6 +136,7 @@
 .caVal {
   font-size: var(--fs-16);
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .caValAccent {
@@ -217,7 +218,7 @@
   background: var(--bg);
   color: var(--ink);
   font-family: var(--mono);
-  font-size: var(--fs-13);
+  font-size: max(var(--fs-13), var(--fs-field-min));
   border-radius: 0;
   resize: vertical;
   transition: border-color var(--t-base);
@@ -446,6 +447,27 @@
   }
   .lead {
     font-size: var(--fs-28);
+  }
+}
+
+/* Con 16 px el mail no entra en un renglón y empujaba la flecha afuera. */
+@media (max-width: 400px) {
+  .caLink {
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+  }
+  .caVal,
+  .caValAccent {
+    font-size: var(--fs-14);
+  }
+}
+
+/* La pista de teclado no le sirve a quien escribe con el pulgar. */
+@media (hover: none) and (pointer: coarse) {
+  .enterHint {
+    display: none;
+  }
+  .submitBtn {
+    flex: 1;
   }
 }
 

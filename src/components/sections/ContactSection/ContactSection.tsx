@@ -1,5 +1,6 @@
 import type { RefObject } from 'react';
 import { useState, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import { m } from 'framer-motion';
 import { apiClient, ApiError } from '../../../api/client';
 import { asciiBox } from '../../../utils/asciiBox';
@@ -97,10 +98,13 @@ export function ContactSection() {
   };
 
   const reset = () => {
-    setSuccess(false);
-    setForm(EMPTY_FIELDS);
-    setErrors({});
-    setSubmitErr(null);
+    flushSync(() => {
+      setSuccess(false);
+      setForm(EMPTY_FIELDS);
+      setErrors({});
+      setSubmitErr(null);
+    });
+    formRef.current?.querySelector<HTMLElement>('#c-name')?.focus();
   };
 
   return (
@@ -126,7 +130,7 @@ export function ContactSection() {
               aria-label="Copiar email augustofreire02@gmail.com"
             >
               <span className={styles.caKey}>Email</span>
-              <span className={styles.caVal}>augustofreire02@gmail.com</span>
+              <span className={styles.caVal}>augustofreire02<wbr />@gmail.com</span>
               <span className={styles.caArrow} aria-hidden="true">→</span>
             </button>
             <a

@@ -83,6 +83,15 @@ describe('ContactSection · envío', () => {
     expect(screen.getByText('40 / 2000')).toBeInTheDocument();
   });
 
+  it('«Enviar otro» deja el foco en el nombre', async () => {
+    post.mockResolvedValue({});
+    renderContact(); fill();
+    await act(async () => { submit(); });
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar otro' }));
+    expect(field('NOMBRE')).toHaveFocus();
+    expect(field('NOMBRE')).toHaveValue('');
+  });
+
   it('promete respuesta en 24 h solo si está disponible', () => {
     const { unmount } = renderContact('open');
     expect(screen.getByText(/menos de 24h/)).toBeInTheDocument();
