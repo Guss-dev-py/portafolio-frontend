@@ -23,7 +23,7 @@ export function useMessageSelection({ readMessage, restore }: Options) {
     if (msg.status === 'unread') {
       try {
         const updated = await readMessage(msg.id);
-        setSelected(updated);
+        setSelected(prev => (prev?.id === msg.id ? updated : prev));
       } catch { /* non-critical */ }
     }
   }, [readMessage]);
@@ -39,7 +39,7 @@ export function useMessageSelection({ readMessage, restore }: Options) {
   const restoreMessage = useCallback(async (msg: Message) => {
     try {
       const restored = await restore(msg.id);
-      setSelected(restored);
+      setSelected(prev => (prev?.id === msg.id ? restored : prev));
       toast({ title: 'Mensaje restaurado', msg: `De: ${msg.name}`, variant: 'ok' });
     } catch {
       toast({ title: 'Error', msg: 'No se pudo restaurar el mensaje', variant: 'danger' });

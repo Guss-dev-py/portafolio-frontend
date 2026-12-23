@@ -8,6 +8,7 @@ import { useMessageChecks } from './useMessageChecks';
 import { useMessageFilters } from './useMessageFilters';
 import { useMessageSelection } from './useMessageSelection';
 import { usePartitionedMessages, useMessageStats } from './useMessageStats';
+import { countMessages } from './countMessages';
 
 /**
  * Único dueño del estado de la página de mensajes. Compone los hooks y lo
@@ -18,18 +19,19 @@ import { usePartitionedMessages, useMessageStats } from './useMessageStats';
  */
 export function MessagesProvider({ children }: { children: ReactNode }) {
   const { messagesApi } = useAdminContext();
-  const { messages, loading, error, readMessage, removeMessage, restore, unreadCount } = messagesApi;
+  const { messages, loading, error, readMessage, removeMessage, purgeMessage, restore, unreadCount } = messagesApi;
   const { toast } = useToast();
 
   const { active, trashed } = usePartitionedMessages(messages);
   const stats = useMessageStats(active, unreadCount);
   const filters = useMessageFilters(active, trashed);
   const selection = useMessageSelection({ readMessage, restore });
-  const checks = useMessageChecks(filters.filtered);
+  const checks = useMessageChecks(filters.filtered, filters.filter);
+  const inTrash = filters.filter === 'trash';
   // Se desestructuran las piezas estables para que los handlers de abajo no
   // dependan de los objetos completos, que se recrean en cada render.
   const { clearIfSelected } = selection;
-  const { checked, clear: clearChecks } = checks;
+  const { checked, replace: replaceChecks } = checks;
 
   const [pending, setPending] = useState<Message | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
@@ -42,31 +44,39 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
   const run = useCallback(async () => {
     if (!pending) return;
     try {
-      await removeMessage(pending.id);
+      await (pending.deletedAt ? purgeMessage : removeMessage)(pending.id);
       clearIfSelected(pending.id);
-      toast({ title: 'Mensaje eliminado', msg: `De: ${pending.name}`, variant: 'ok' });
+      toast({
+        title: pending.deletedAt ? 'Mensaje eliminado' : 'Mensaje en la papelera',
+        msg: `De: ${pending.name}`,
+        variant: 'ok',
+      });
     } catch {
       toast({ title: 'Error', msg: 'No se pudo eliminar el mensaje', variant: 'danger' });
     } finally {
       setPending(null);
     }
-  }, [pending, removeMessage, clearIfSelected, toast]);
+  }, [pending, removeMessage, purgeMessage, clearIfSelected, toast]);
 
   // `allSettled` y no `all`: si uno falla queremos que los demás igual se
   // borren, y poder decir cuántos quedaron afuera.
   const runBulk = useCallback(async () => {
     const ids = [...checked];
-    const results = await Promise.allSettled(ids.map(id => removeMessage(id)));
-    const failures = results.filter(r => r.status === 'rejected').length;
-    clearIfSelected(checked);
-    if (failures === 0) {
-      toast({ title: 'Mensajes eliminados', msg: `${ids.length} mensaje(s)`, variant: 'ok' });
+    const results = await Promise.allSettled(ids.map(id => (inTrash ? purgeMessage(id) : removeMessage(id))));
+    const failed = ids.filter((_, i) => results[i].status === 'rejected');
+    clearIfSelected(new Set(ids.filter(id => !failed.includes(id))));
+    if (failed.length === 0) {
+      toast({
+        title: inTrash ? 'Mensajes eliminados' : 'Mensajes en la papelera',
+        msg: countMessages(ids.length),
+        variant: 'ok',
+      });
     } else {
-      toast({ title: 'Error', msg: `No se pudieron eliminar ${failures} mensaje(s)`, variant: 'danger' });
+      toast({ title: 'Error', msg: `No se pudo con ${countMessages(failed.length)}: quedan marcados`, variant: 'danger' });
     }
-    clearChecks();
+    replaceChecks(failed);
     setBulkOpen(false);
-  }, [checked, clearChecks, removeMessage, clearIfSelected, toast]);
+  }, [checked, inTrash, replaceChecks, removeMessage, purgeMessage, clearIfSelected, toast]);
 
   const value: MessagesPageValue = {
     messages, loading, error, unreadCount,

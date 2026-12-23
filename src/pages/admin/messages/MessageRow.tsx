@@ -46,7 +46,9 @@ export function MessageRow({ msg, index }: { msg: Message; index: number }) {
       <button
         type="button"
         className={styles.btnDangerSm}
+        aria-label={`Eliminar mensaje de ${msg.name}`}
         onClick={e => { e.stopPropagation(); deletion.request(msg); }}
+        onKeyDown={e => e.stopPropagation()}
       >✕</button>
     </div>
   );

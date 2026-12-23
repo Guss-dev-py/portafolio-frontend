@@ -54,7 +54,6 @@ export function TrashedMessageActions({ msg }: { msg: Message }) {
       >
         ↩ Restaurar
       </button>
-      {/* Segundo DELETE sobre un mensaje ya en papelera: purga definitiva. */}
       <button
         type="button"
         className={styles.btnDanger}

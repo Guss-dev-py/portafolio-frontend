@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import type { Message } from '../types';
-import { getMessages, markAsRead, deleteMessage, restoreMessage } from '../api/messages';
+import { getMessages, markAsRead, deleteMessage, purgeMessage as purge, restoreMessage } from '../api/messages';
 
 export function useMessages() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -12,25 +12,27 @@ export function useMessages() {
     getMessages(controller.signal)
       .then(setMessages)
       .catch((e) => { if (e.name !== 'AbortError') setError(e.message); })
-      .finally(() => setLoading(false));
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, []);
 
   const readMessage = async (id: string) => {
     const updated = await markAsRead(id);
-    setMessages((prev) => prev.map((m) => (m.id === id ? updated : m)));
+    // Solo el estado: la respuesta puede llegar con el mensaje ya en la papelera.
+    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, status: updated.status } : m)));
     return updated;
   };
 
-  // Activo → papelera (queda con deletedAt); ya en papelera → purga definitiva.
   const removeMessage = async (id: string) => {
     await deleteMessage(id);
     setMessages((prev) =>
-      prev.flatMap((m) => {
-        if (m.id !== id) return [m];
-        return m.deletedAt ? [] : [{ ...m, deletedAt: new Date().toISOString() }];
-      })
+      prev.map((m) => (m.id === id && !m.deletedAt ? { ...m, deletedAt: new Date().toISOString() } : m))
     );
+  };
+
+  const purgeMessage = async (id: string) => {
+    await purge(id);
+    setMessages((prev) => prev.filter((m) => m.id !== id));
   };
 
   const restore = async (id: string) => {
@@ -41,5 +43,5 @@ export function useMessages() {
 
   const unreadCount = messages.filter((m) => m.status === 'unread' && !m.deletedAt).length;
 
-  return { messages, loading, error, readMessage, removeMessage, restore, unreadCount };
+  return { messages, loading, error, readMessage, removeMessage, purgeMessage, restore, unreadCount };
 }

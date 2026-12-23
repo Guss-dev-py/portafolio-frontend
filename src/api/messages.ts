@@ -8,9 +8,13 @@ export const getMessages = (signal?: AbortSignal) =>
 export const markAsRead = (id: string) =>
   apiClient<Message>(`/api/messages/${id}/read`, { method: 'PATCH' });
 
-// Soft delete; sobre un mensaje ya en papelera, purga definitiva
+/** A la papelera. Repetirlo no borra nada: la purga se pide aparte. */
 export const deleteMessage = (id: string) =>
   apiClient<void>(`/api/messages/${id}`, { method: 'DELETE' });
+
+/** Borra para siempre un mensaje que ya está en la papelera. */
+export const purgeMessage = (id: string) =>
+  apiClient<void>(`/api/messages/${id}?purge=true`, { method: 'DELETE' });
 
 export const restoreMessage = (id: string) =>
   apiClient<Message>(`/api/messages/${id}/restore`, { method: 'POST' });

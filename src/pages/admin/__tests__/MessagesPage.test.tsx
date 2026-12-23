@@ -36,6 +36,7 @@ function makeMessagesApi(messages: Message[], overrides: Partial<MessagesApi> = 
       return { ...msg, status: 'read' as const };
     }),
     removeMessage: vi.fn(async () => {}),
+    purgeMessage: vi.fn(async () => {}),
     restore: vi.fn(async (id: string) => {
       const msg = messages.find(m => m.id === id)!;
       return { ...msg, deletedAt: null };
@@ -162,7 +163,7 @@ describe('MessagesPage', () => {
     const api = makeMessagesApi(messages);
     renderPage(api);
 
-    fireEvent.click(screen.getByRole('button', { name: '✕' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Eliminar mensaje de/ }));
     expect(api.removeMessage).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }));
