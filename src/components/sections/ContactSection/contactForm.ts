@@ -29,7 +29,8 @@ export function validateContact(f: ContactFields): Record<string, string> {
 
   if (f.message.length < LIMITS.messageMin) errors.message = `Mínimo ${LIMITS.messageMin} caracteres`;
   else if (f.message.length > LIMITS.message) {
-    errors.message = `Máximo ${LIMITS.message} caracteres: te sobran ${f.message.length - LIMITS.message}`;
+    const extra = f.message.length - LIMITS.message;
+    errors.message = `Máximo ${LIMITS.message} caracteres: te ${extra === 1 ? 'sobra' : 'sobran'} ${extra}`;
   }
   return errors;
 }
