@@ -6,7 +6,6 @@
   --bg:          #f3efe5;
   --bg-1:        #ebe6d8;
   --bg-2:        #ddd6c2;
-  --bg-deep:     #e5dfd0;
   --ink:         #161412;
   --ink-2:       #2b2722;
   --ink-dim:     #4a463c;
@@ -62,21 +61,14 @@
   color-scheme: light;
   --mono:  'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --heading: var(--mono);
   --fs-10: 10px; --fs-11: 11px; --fs-12: 12px; --fs-13: 13px; --fs-14: 14px;
-  --fs-16: 16px; --fs-22: 22px; --fs-28: 28px; --fs-32: 32px; --fs-36: 36px;
-  --fs-56: 56px;
+  --fs-16: 16px; --fs-22: 22px; --fs-28: 28px; --fs-36: 36px;
   /* Piso de los campos: por debajo de 16px el iPhone hace zoom al enfocarlos. */
   --fs-field-min: 0px;
   --fs-name-terminal: clamp(48px, 7.5vw, 116px);
   --lh-tight: 1.05; --lh-snug: 1.25; --lh-base: 1.5; --lh-loose: 1.65;
-  --ls-tight: -0.045em; --ls-normal: 0; --ls-wide: 0.08em; --ls-wider: 0.14em;
-  --u: 8px; --u-1: 8px; --u-2: 16px; --u-3: 24px; --u-4: 32px;
-  --u-5: 40px; --u-6: 48px; --u-7: 56px; --u-8: 64px; --u-10: 80px;
+  --ls-tight: -0.045em; --ls-wide: 0.08em; --ls-wider: 0.14em;
   --page-max-width: 1280px;
-  --border-hairline: 1px solid var(--hairline);
-  --border-rule: 1px solid var(--rule);
-  --border-rule-2: 2px solid var(--rule);
   --shadow-stamp: 4px 4px 0 var(--rule);
   --shadow-stamp-lg: 8px 8px 0 var(--rule);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -84,18 +76,7 @@
   /* Feedback de press: la tabla de duración pide 100-160ms con ease-out.
      --t-fast (80ms linear) quedaba corto y con la curva equivocada. */
   --t-press: 140ms var(--ease-out);
-  --z-canvas: 0; --z-page: 2; --z-nav: 50; --z-dialog: 9000; --z-toast: 9100;
-  /* Backward-compat aliases for old modules */
-  --text:        var(--ink);
-  --text-h:      var(--ink);
-  --text-muted:  var(--ink-mute);
-  --border:      var(--rule);
-  --card-bg:     var(--bg-1);
-  --section-alt-bg: var(--bg-1);
-  --nav-bg:      var(--bg);
-  --shadow:      var(--shadow-stamp);
-  --shadow-lg:   var(--shadow-stamp-lg);
-  --sans:        var(--mono);
+  --z-page: 2; --z-nav: 50; --z-dialog: 9000; --z-toast: 9100;
   font: 400 13px/1.5 var(--mono);
   color: var(--ink);
   background: var(--bg);
@@ -115,7 +96,6 @@
   --bg:          #181511;
   --bg-1:        #201c16;
   --bg-2:        #2a251c;
-  --bg-deep:     #241f18;
   --ink:         #ece7d9;
   --ink-2:       #d9d3c2;
   --ink-dim:     #b9b19c;
@@ -147,7 +127,6 @@
   --bg:          #060906;
   --bg-1:        #0b130c;
   --bg-2:        #122013;
-  --bg-deep:     #0e1a0f;
   --ink:         #41f07e; /* fósforo: 13:1 sobre --bg */
   --ink-2:       #38d96f;
   --ink-dim:     #2fb35c;

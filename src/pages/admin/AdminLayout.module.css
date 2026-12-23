@@ -266,18 +266,6 @@
   color: var(--accent-text);
 }
 
-.disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  pointer-events: none;
-}
-
-.soon {
-  font-size: var(--fs-10);
-  color: var(--ink-mute);
-  margin-left: 4px;
-}
-
 .glyph {
   font-size: var(--fs-11);
   color: var(--ink-mute);

@@ -30,14 +30,6 @@
   text-transform: lowercase;
 }
 
-.meta {
-  font-family: var(--mono);
-  font-size: var(--fs-11);
-  color: var(--ink-mute);
-  text-transform: uppercase;
-  letter-spacing: var(--ls-wider);
-}
-
 .sym {
   color: var(--accent);
 }
@@ -320,9 +312,6 @@
   }
   .sectionHead {
     grid-template-columns: auto 1fr;
-  }
-  .meta {
-    display: none;
   }
 }
 

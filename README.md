@@ -57,7 +57,8 @@ Dos cosas a tener en cuenta:
 
 `nginx.conf` es una plantilla: el entrypoint de nginx corre `envsubst` sobre ella
 y sustituye `${BACKEND_PORT}` antes de arrancar. Además del fallback de SPA para
-React Router, resuelve el `X-Robots-Tag` de `/admin` y el cache de assets.
+React Router, resuelve el `X-Robots-Tag` de `/admin` y el cache de assets. Las
+cabeceras de seguridad están en `nginx-headers.conf`, iguales a las de `vercel.json`.
 
 ---
 
@@ -70,10 +71,11 @@ Docker hace nginx:
   solo dominio, así que no hay CORS, y las imágenes de `/api/uploads/*` quedan
   en el CDN de Vercel (el backend las marca inmutables).
 - Fallback de SPA a `index.html`, `X-Robots-Tag: noindex` en `/admin`, caché de
-  un año en `/assets/` (llevan hash) y headers de seguridad.
+  un año en `/assets/` (llevan hash) y headers de seguridad, incluida una CSP que
+  solo permite scripts propios ([ADR 0014](docs/adr/0014-token-en-localstorage-con-csp.md)).
 
-**Si la URL de Render no es `portafolio-backend.onrender.com`**, cambiarla en el
-`destination` del primer rewrite. La guía completa (Supabase, Render, monitor)
+La URL de Render está en el `destination` del primer rewrite de `vercel.json`: si
+se vuelve a crear el servicio, hay que cambiarla ahí. La guía completa (Supabase, Render, monitor)
 está en el README del backend.
 
 Variable de entorno en Vercel: **`VITE_SITE_URL`**, el dominio público.
@@ -100,5 +102,5 @@ ejecutan JavaScript y Google puede quedarse con el canonical del HTML crudo.
 
 ## Stack
 
-React 19 · TypeScript · Vite · Framer Motion · Three.js (partículas del fondo) ·
+React 19 · TypeScript · Vite · Framer Motion ·
 CSS Modules con tokens de diseño · Vitest + fast-check

@@ -29,23 +29,8 @@
   text-transform: lowercase;
 }
 
-.meta {
-  font-family: var(--mono);
-  font-size: var(--fs-11);
-  color: var(--ink-mute);
-  text-transform: uppercase;
-  letter-spacing: var(--ls-wider);
-}
-
 .sym {
   color: var(--accent);
-}
-
-.loading {
-  padding: 32px 0;
-  color: var(--ink-mute);
-  font-family: var(--mono);
-  font-size: var(--fs-13);
 }
 
 .emptyState {
@@ -373,9 +358,6 @@
   }
   .sectionHead {
     grid-template-columns: auto 1fr;
-  }
-  .meta {
-    display: none;
   }
 }
 

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { VelocityTracker } from '../gesture';
 import { gesture, gestureSpring } from '../tokens';
 import { useReducedMotion } from './useReducedMotion';
 
@@ -44,7 +43,6 @@ interface DragState {
 export function useReorderDrag({ count, enabled, onCommit }: Options) {
   const rowsRef = useRef<(HTMLElement | null)[]>([]);
   const stateRef = useRef<DragState | null>(null);
-  const trackerRef = useRef(new VelocityTracker());
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
   const reduced = useReducedMotion();
 
@@ -82,7 +80,6 @@ export function useReorderDrag({ count, enabled, onCommit }: Options) {
     const st = stateRef.current;
     stateRef.current = null;
     setDraggingIndex(null);
-    trackerRef.current.reset();
     if (!st) return;
 
     const dragged = rowsRef.current[st.from];
@@ -110,8 +107,6 @@ export function useReorderDrag({ count, enabled, onCommit }: Options) {
 
     const dragged = rowsRef.current[st.from];
     if (dragged) dragged.style.transform = `translateY(${dy}px)`;
-
-    trackerRef.current.add(e.clientY);
 
     // Destino: cuántas filas de altura se recorrió, acotado al rango válido
     const steps = Math.round(dy / st.rowHeight);
@@ -153,8 +148,6 @@ export function useReorderDrag({ count, enabled, onCommit }: Options) {
       moved: false,
       pointerId: e.pointerId,
     };
-    trackerRef.current.reset();
-    trackerRef.current.add(e.clientY);
     setDraggingIndex(index);
 
     el.style.transition = '';
