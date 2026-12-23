@@ -13,7 +13,7 @@ export function useWorkStatus() {
     getWorkStatus(controller.signal)
       .then((r) => setStatus(r.status))
       .catch((e) => { if (e.name !== 'AbortError') setError(e.message); })
-      .finally(() => setLoading(false));
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, []);
 

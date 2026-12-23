@@ -29,7 +29,7 @@ export default function LogsPage() {
     getLogs(controller.signal)
       .then(setEntries)
       .catch((e) => { if (e.name !== 'AbortError') setError(e.message); })
-      .finally(() => setLoading(false));
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, []);
 

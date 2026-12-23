@@ -19,7 +19,7 @@ export function WorkStatusProvider({ children }: { children: ReactNode }) {
     getWorkStatus(controller.signal)
       .then((r) => setStatus(r.status))
       .catch(() => {})
-      .finally(() => setLoading(false));
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, []);
 

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { VelocityTracker } from '../gesture';
 import { gesture, gestureSpring } from '../tokens';
 import { useReducedMotion } from './useReducedMotion';
@@ -47,6 +47,9 @@ export function useReorderDrag({ count, enabled, onCommit }: Options) {
   const trackerRef = useRef(new VelocityTracker());
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
   const reduced = useReducedMotion();
+
+  // Sin lista no hay dónde soltar: un gesto que quedó a medias no confirma.
+  useEffect(() => () => { stateRef.current = null; }, []);
 
   const registerRow = useCallback((index: number, el: HTMLElement | null) => {
     rowsRef.current[index] = el;
