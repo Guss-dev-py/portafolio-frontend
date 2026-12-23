@@ -149,6 +149,31 @@ describe('papelera y borrado definitivo son pedidos distintos', () => {
   });
 });
 
+describe('después de borrar', () => {
+  it('el foco va a la lista: el botón que abrió el diálogo ya no está', async () => {
+    render(<Host initial={[makeMessage(1), makeMessage(2)]} />);
+    const button = screen.getAllByRole('button', { name: /^Eliminar mensaje de/ })[0];
+    button.focus();
+    fireEvent.click(button);
+    await act(async () => { confirm(); });
+
+    expect(document.getElementById('msg-list')).toHaveFocus();
+  });
+
+  it('también después de un lote, y el aviso de uno solo va en singular', async () => {
+    trash.mockRejectedValueOnce(new Error('500'));
+    render(<Host initial={[makeMessage(1), makeMessage(2)]} />);
+    fireEvent.click(box(1));
+    fireEvent.click(box(2));
+    bulk()!.focus();
+    fireEvent.click(bulk()!);
+    await act(async () => { confirm(); });
+
+    expect(screen.getByText('No se pudo con 1 mensaje: queda marcado')).toBeInTheDocument();
+    expect(document.getElementById('msg-list')).toHaveFocus();
+  });
+});
+
 describe('panel de detalle', () => {
   it('una respuesta tardía no reemplaza al mensaje que se abrió después', async () => {
     let finishFirst = () => {};

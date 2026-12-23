@@ -3,10 +3,11 @@ import type { ReactNode } from 'react';
 import type { Message } from '../../../types';
 import { useAdminContext } from '../adminContext';
 import { useToast } from '../../../components/Toast/toastContext';
+import { useFocusRequest } from '../../../hooks/useFocusRequest';
 import { MessagesPageContext, type MessagesPageValue } from './messagesContext';
 import { useMessageChecks } from './useMessageChecks';
 import { useMessageFilters } from './useMessageFilters';
-import { useMessageSelection } from './useMessageSelection';
+import { LIST_ID, useMessageSelection } from './useMessageSelection';
 import { usePartitionedMessages, useMessageStats } from './useMessageStats';
 import { countMessages } from './countMessages';
 
@@ -21,6 +22,7 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
   const { messagesApi } = useAdminContext();
   const { messages, loading, error, readMessage, removeMessage, purgeMessage, restore, unreadCount } = messagesApi;
   const { toast } = useToast();
+  const focusOn = useFocusRequest();
 
   const { active, trashed } = usePartitionedMessages(messages);
   const stats = useMessageStats(active, unreadCount);
@@ -51,12 +53,14 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
         msg: `De: ${pending.name}`,
         variant: 'ok',
       });
+      // El botón que abrió el diálogo se fue con el mensaje.
+      focusOn([LIST_ID, 'page-title']);
     } catch {
       toast({ title: 'Error', msg: 'No se pudo eliminar el mensaje', variant: 'danger' });
     } finally {
       setPending(null);
     }
-  }, [pending, removeMessage, purgeMessage, clearIfSelected, toast]);
+  }, [pending, removeMessage, purgeMessage, clearIfSelected, focusOn, toast]);
 
   // `allSettled` y no `all`: si uno falla queremos que los demás igual se
   // borren, y poder decir cuántos quedaron afuera.
@@ -72,11 +76,12 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
         variant: 'ok',
       });
     } else {
-      toast({ title: 'Error', msg: `No se pudo con ${countMessages(failed.length)}: quedan marcados`, variant: 'danger' });
+      toast({ title: 'Error', msg: `No se pudo con ${countMessages(failed.length)}: ${failed.length === 1 ? 'queda marcado' : 'quedan marcados'}`, variant: 'danger' });
     }
     replaceChecks(failed);
     setBulkOpen(false);
-  }, [checked, inTrash, replaceChecks, removeMessage, purgeMessage, clearIfSelected, toast]);
+    if (failed.length < ids.length) focusOn([LIST_ID, 'page-title']);
+  }, [checked, inTrash, replaceChecks, removeMessage, purgeMessage, clearIfSelected, focusOn, toast]);
 
   const value: MessagesPageValue = {
     messages, loading, error, unreadCount,
