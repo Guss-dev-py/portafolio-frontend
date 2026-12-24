@@ -24,7 +24,9 @@ function save(blob: Blob, filename: string) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
   link.download = filename;
+  document.body.append(link);
   link.click();
+  link.remove();
   // Safari lee el archivo después de volver del click.
   setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
 }
@@ -37,18 +39,22 @@ export function CvSection() {
   const { toast } = useToast();
   const focusOn = useFocusRequest();
 
-  /** Un pedido a la vez. `then` dice adónde va el foco: el botón tocado puede haberse ido. */
-  const run = async (kind: 'upload' | 'other', failure: string, action: () => Promise<void>, focusIds: string[]) => {
+  /** Un pedido a la vez. Si sale bien el foco va a `next`: el botón tocado puede haberse ido. */
+  const run = async (
+    kind: 'upload' | 'other', failure: string, action: () => Promise<void>, buttonId: string, next = buttonId,
+  ) => {
     setBusy(kind);
+    let target = next;
     try {
       await action();
     } catch (err) {
+      target = buttonId;
       toast({ title: failure, msg: err instanceof Error ? err.message : 'Probá de nuevo.', variant: 'danger' });
       // La lista de esta pantalla quedó vieja: se cambió desde otro lado.
       if (err instanceof ApiError && (err.status === 404 || err.status === 409)) reload();
     } finally {
       setBusy(null);
-      focusOn(focusIds);
+      focusOn([target, UPLOAD_ID]);
     }
   };
 
@@ -68,24 +74,24 @@ export function CvSection() {
     void run('upload', 'No se subió el CV', async () => {
       const created = await upload(file);
       toast({ title: 'CV publicado', msg: created.filename, variant: 'ok' });
-    }, [UPLOAD_ID]);
+    }, UPLOAD_ID);
   };
 
-  const publishOne = (cv: Cv) => run('other', 'No se publicó el CV', async () => {
+  const publishOne = (cv: Cv, buttonId: string) => run('other', 'No se publicó el CV', async () => {
     await publish(cv.id);
     toast({ title: 'CV publicado', msg: cv.filename, variant: 'ok' });
-  }, [VIEW_ID, UPLOAD_ID]);
+  }, buttonId, VIEW_ID);
 
   const download = (cv: Cv, buttonId: string) => run('other', 'No se descargó el CV', async () => {
     save(await downloadCv(cv.id), cv.filename);
-  }, [buttonId, UPLOAD_ID]);
+  }, buttonId);
 
   const removePending = async () => {
     if (!pending) return;
     await run('other', 'No se eliminó el CV', async () => {
       await remove(pending.id);
       toast({ title: 'CV eliminado', msg: pending.filename, variant: 'ok' });
-    }, [UPLOAD_ID]);
+    }, UPLOAD_ID);
     setPending(null);
   };
 
@@ -132,6 +138,7 @@ export function CvSection() {
             const date = formatDate(cv.createdAt);
             // Los nombres se repiten de un CV a otro; la fecha los distingue.
             const which = `${cv.filename}, subido el ${date}`;
+            const publishId = `cv-publish-${cv.id}`;
             const downloadId = `cv-download-${cv.id}`;
             return (
               <li key={cv.id} className={`${styles.item} ${cv.isCurrent ? styles.current : ''}`}>
@@ -153,9 +160,10 @@ export function CvSection() {
                     </a>
                   ) : (
                     <button
+                      id={publishId}
                       type="button"
                       className={admin.btnGhost}
-                      onClick={() => publishOne(cv)}
+                      onClick={() => publishOne(cv, publishId)}
                       disabled={busy !== null}
                       aria-label={`Publicar ${which}`}
                     >

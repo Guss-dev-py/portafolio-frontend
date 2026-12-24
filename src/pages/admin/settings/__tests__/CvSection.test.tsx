@@ -1,7 +1,7 @@
 /** Sección «cv» de Ajustes: subir, publicar uno viejo, descargar y eliminar. */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { LazyMotion, domMax } from 'framer-motion';
 import { ApiError } from '../../../../api/client';
 import type { Cv } from '../../../../api/cv';
@@ -29,8 +29,12 @@ const row = (name: string) => screen.getByText(name, { selector: 'li *' }).close
 const notice = (text: RegExp) => within(screen.getByRole('status')).findByText(text);
 const uploadButton = () => screen.getByRole('button', { name: /^Subi/ });
 
+/** Lo que tiene guardado el servidor: la pantalla lo vuelve a pedir después de cada cambio. */
+let server: Cv[] = [];
+const publishIn = (cvs: Cv[], id: string) => cvs.map(cv => ({ ...cv, isCurrent: cv.id === id }));
+
 async function show(history: Cv[]) {
-  vi.mocked(api.getCvHistory).mockResolvedValue(history);
+  server = history;
   render(
     <LazyMotion features={domMax} strict>
       <ToastProvider><CvSection /></ToastProvider>
@@ -39,7 +43,20 @@ async function show(history: Cv[]) {
   await waitFor(() => expect(screen.queryByText(/Cargando/)).not.toBeInTheDocument());
 }
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.mocked(api.getCvHistory).mockImplementation(async () => server);
+  vi.mocked(api.uploadCv).mockImplementation(async file => {
+    const created: Cv = { ...NEW, id: `subido-${server.length}`, filename: file.name };
+    server = [created, ...publishIn(server, '')];
+    return created;
+  });
+  vi.mocked(api.publishCv).mockImplementation(async id => {
+    server = publishIn(server, id);
+    return server.find(cv => cv.id === id)!;
+  });
+  vi.mocked(api.deleteCv).mockImplementation(async id => { server = server.filter(cv => cv.id !== id); });
+});
 afterEach(() => vi.unstubAllGlobals());
 
 describe('historial', () => {
@@ -71,7 +88,7 @@ describe('historial', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo conectar');
     expect(screen.queryByText(/todavía no subiste/i)).not.toBeInTheDocument();
 
-    vi.mocked(api.getCvHistory).mockResolvedValue([NEW]);
+    server = [NEW];
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByText('CV 2026.pdf')).toBeInTheDocument();
   });
@@ -80,7 +97,6 @@ describe('historial', () => {
 describe('subir', () => {
   it('el nuevo queda primero y publicado, y el anterior pasa al historial', async () => {
     await show([NEW]);
-    vi.mocked(api.uploadCv).mockResolvedValue({ ...NEW, id: 'otro', filename: 'Currículum.pdf' });
     pick(pdf());
     expect(await screen.findByText('Currículum.pdf', { selector: 'li *' })).toBeInTheDocument();
     expect(screen.getAllByRole('listitem').map(li => /PUBLICADO/.test(li.textContent!))).toEqual([true, false]);
@@ -94,7 +110,7 @@ describe('subir', () => {
     pick(pdf());
     await waitFor(() => expect(uploadButton()).toHaveTextContent('Subiendo'));
     screen.getAllByRole('button').forEach(b => expect(b).toBeDisabled());
-    finish({ ...NEW, id: 'otro' });
+    finish({ ...NEW, id: 'otro', filename: 'Currículum.pdf' });
     await waitFor(() => expect(uploadButton()).toBeEnabled());
   });
 
@@ -119,20 +135,50 @@ describe('subir', () => {
 
   it('elegir el mismo archivo después de un error lo vuelve a intentar', async () => {
     await show([]);
-    pick(pdf());
+    pick(pdf('foto.png', 'image/png'));
+    expect(await notice(/ser un PDF/)).toBeInTheDocument();
     expect(input().value).toBe('');
+  });
+
+  it('si el historial no había cargado, después de subir aparece completo y sin el error', async () => {
+    vi.mocked(api.getCvHistory).mockRejectedValueOnce(new ApiError(0, 'No se pudo conectar'));
+    await show([OLD]);
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    pick(pdf());
+    await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(2));
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+  });
+
+  it('una lista pedida antes de subir no pisa al recién subido', async () => {
+    let answerLate!: (cvs: Cv[]) => void;
+    vi.mocked(api.getCvHistory).mockReturnValueOnce(new Promise(resolve => { answerLate = resolve; }));
+    server = [OLD];
+    render(<LazyMotion features={domMax} strict><ToastProvider><CvSection /></ToastProvider></LazyMotion>);
+    pick(pdf());
+    await waitFor(() => expect(row('Currículum.pdf')).toHaveTextContent(/PUBLICADO/));
+    await act(async () => answerLate([OLD]));
+    expect(row('Currículum.pdf')).toHaveTextContent(/PUBLICADO/);
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
   });
 });
 
 describe('publicar', () => {
   it('cambia cuál es el publicado y deja el foco en su fila', async () => {
     await show([NEW, OLD]);
-    vi.mocked(api.publishCv).mockResolvedValue({ ...OLD, isCurrent: true });
     fireEvent.click(screen.getByRole('button', { name: /^Publicar CV 2025\.pdf/ }));
     await waitFor(() => expect(row('CV 2025.pdf')).toHaveTextContent(/PUBLICADO/));
     expect(api.publishCv).toHaveBeenCalledExactlyOnceWith('viejo');
     expect(row('CV 2026.pdf')).not.toHaveTextContent(/PUBLICADO/);
     expect(within(row('CV 2025.pdf')).getByRole('link', { name: /Ver en el sitio/ })).toHaveFocus();
+  });
+
+  it('si falla, el foco vuelve al botón que se tocó', async () => {
+    await show([NEW, OLD]);
+    vi.mocked(api.publishCv).mockRejectedValue(new ApiError(500, 'El servidor tuvo un problema.'));
+    const button = screen.getByRole('button', { name: /^Publicar CV 2025\.pdf/ });
+    fireEvent.click(button);
+    expect(await notice(/tuvo un problema/)).toBeInTheDocument();
+    await waitFor(() => expect(button).toHaveFocus());
   });
 });
 
@@ -149,7 +195,6 @@ describe('eliminar', () => {
 
   it('saca solo ese y no pierde el foco', async () => {
     await show([NEW, OLD]);
-    vi.mocked(api.deleteCv).mockResolvedValue(undefined);
     ask();
     confirm();
     await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(1));
@@ -160,7 +205,7 @@ describe('eliminar', () => {
   it('si lo publicaron desde otra pestaña, avisa y trae la lista de nuevo', async () => {
     await show([NEW, OLD]);
     vi.mocked(api.deleteCv).mockRejectedValue(new ApiError(409, 'Es el CV publicado. Publicá otro antes de eliminarlo.'));
-    vi.mocked(api.getCvHistory).mockResolvedValue([{ ...NEW, isCurrent: false }, { ...OLD, isCurrent: true }]);
+    server = publishIn(server, 'viejo');
     ask();
     confirm();
     expect(await notice(/Publicá otro antes/)).toBeInTheDocument();
