@@ -10,6 +10,9 @@ vi.mock('../../../hooks/useWorkStatus', () => ({
   useWorkStatus: vi.fn(),
 }));
 
+// Tiene sus propias pruebas en settings/__tests__.
+vi.mock('../settings/CvSection', () => ({ CvSection: () => null }));
+
 import SettingsPage from '../SettingsPage';
 import { useWorkStatus } from '../../../hooks/useWorkStatus';
 

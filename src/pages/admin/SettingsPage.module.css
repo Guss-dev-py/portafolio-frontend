@@ -40,6 +40,10 @@
   max-width: 720px;
 }
 
+.section + .section {
+  margin-top: 40px;
+}
+
 .sectionHead {
   display: flex;
   flex-direction: column;
@@ -48,6 +52,8 @@
 }
 
 .sectionTitle {
+  margin: 0;
+  font-weight: 400;
   font-size: var(--fs-11);
   color: var(--ink-mute);
   text-transform: uppercase;

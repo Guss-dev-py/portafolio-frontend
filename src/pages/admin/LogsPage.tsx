@@ -16,9 +16,12 @@ const ACTION_LABEL: Record<string, string> = {
   message_restored: '↩ Mensaje restaurado',
   status_changed: '● Estado de disponibilidad',
   image_uploaded: '▣ Imagen subida',
+  cv_uploaded: '▤ CV subido y publicado',
+  cv_published: '▤ CV anterior publicado',
+  cv_deleted: '− CV eliminado',
 };
 
-const DANGER_ACTIONS = new Set(['login_failed', 'project_deleted', 'message_purged']);
+const DANGER_ACTIONS = new Set(['login_failed', 'project_deleted', 'message_purged', 'cv_deleted']);
 
 export default function LogsPage() {
   const [entries, setEntries] = useState<AuditEntry[]>([]);

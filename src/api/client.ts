@@ -86,10 +86,11 @@ interface ApiOptions extends RequestInit {
   anonymous?: boolean;
 }
 
-export async function apiClient<T>(
+/** Hace el pedido con la sesión puesta; si no salió bien, lanza `ApiError`. */
+async function request(
   path: string,
   { anonymous = false, ...options }: ApiOptions = {},
-): Promise<T> {
+): Promise<Response> {
   const token = anonymous ? null : localStorage.getItem("token");
   // Con FormData el navegador pone el Content-Type, que lleva el separador.
   const isForm = options.body instanceof FormData;
@@ -120,10 +121,21 @@ export async function apiClient<T>(
     throw await toApiError(response);
   }
 
+  return response;
+}
+
+export async function apiClient<T>(path: string, options?: ApiOptions): Promise<T> {
+  const response = await request(path, options);
+
   // Handle 204 No Content
   if (response.status === 204) {
     return undefined as T;
   }
 
   return response.json() as Promise<T>;
+}
+
+/** Para archivos que necesitan la sesión: un enlace común no manda el token. */
+export async function apiBlob(path: string, options?: ApiOptions): Promise<Blob> {
+  return (await request(path, options)).blob();
 }

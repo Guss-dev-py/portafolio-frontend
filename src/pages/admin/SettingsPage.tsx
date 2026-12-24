@@ -1,5 +1,6 @@
 import { useWorkStatus } from '../../hooks/useWorkStatus';
 import type { WorkStatus } from '../../api/status';
+import { CvSection } from './settings/CvSection';
 import styles from './SettingsPage.module.css';
 
 const OPTIONS: { value: WorkStatus; label: string; termLine: string; description: string }[] = [
@@ -83,6 +84,8 @@ export default function SettingsPage() {
           <p className={styles.savingMsg}>Guardando...</p>
         )}
       </div>
+
+      <CvSection />
     </div>
   );
 }

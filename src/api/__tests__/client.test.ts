@@ -18,7 +18,7 @@ const localStorageMock = (() => {
 })();
 vi.stubGlobal('localStorage', localStorageMock);
 
-import { apiClient } from '../client';
+import { apiBlob, apiClient } from '../client';
 
 function mockFetch(headers: Record<string, string> = {}, body: unknown = { ok: true }) {
   const response = new Response(JSON.stringify(body), { status: 200, headers });
@@ -63,5 +63,27 @@ describe('apiClient — pedidos sin sesión', () => {
 
     expect(spy.mock.calls[0][1].headers).not.toHaveProperty('Authorization');
     expect(localStorage.getItem('token')).toBe('vigente');
+  });
+});
+
+describe('apiBlob', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.unstubAllGlobals();
+    vi.stubGlobal('localStorage', localStorageMock);
+  });
+
+  it('devuelve el archivo tal cual, con la sesión puesta', async () => {
+    localStorage.setItem('token', 'abc');
+    const spy = vi.fn().mockResolvedValue(new Response('%PDF-1.7', { headers: { 'Content-Type': 'application/pdf' } }));
+    vi.stubGlobal('fetch', spy);
+    const blob = await apiBlob('/api/cv/1/file');
+    expect(await blob.text()).toBe('%PDF-1.7');
+    expect(spy.mock.calls[0][1].headers.Authorization).toBe('Bearer abc');
+  });
+
+  it('un error llega como ApiError con el mensaje del servidor', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{"error":"No existe"}', { status: 404 })));
+    await expect(apiBlob('/api/cv/1/file')).rejects.toMatchObject({ status: 404, message: 'No existe' });
   });
 });
