@@ -4,7 +4,8 @@
   position: fixed;
   right: 16px;
   bottom: 16px;
-  z-index: var(--z-nav);
+  /* Debajo del menú del teléfono, que va en --z-nav - 1. */
+  z-index: calc(var(--z-nav) - 2);
   width: 44px;
   height: 44px;
   align-items: center;
