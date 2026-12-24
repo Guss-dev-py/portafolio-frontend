@@ -3,7 +3,7 @@
  * lo usan el plugin de build (vite/siteUrlPlugin.ts) y el código de la app
  * (src/config/site.ts), así que el default vive en un solo lugar.
  */
-export const DEFAULT_SITE_URL = 'https://freire.ucielbustamante.com';
+export const DEFAULT_SITE_URL = 'https://augustofreire.vercel.app';
 
 /**
  * Valida y normaliza VITE_SITE_URL: un origen https, sin ruta ni barra final.
