@@ -5,6 +5,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/cv.pdf",
+      "destination": "https://portafolio-backend-n6fc.onrender.com/api/cv"
+    },
+    {
       "source": "/api/:path*",
       "destination": "https://portafolio-backend-n6fc.onrender.com/api/:path*"
     },

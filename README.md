@@ -70,12 +70,15 @@ Docker hace nginx:
 - `/api/*` se reenvía a la API en Render (rewrite externo). El navegador ve un
   solo dominio, así que no hay CORS, y las imágenes de `/api/uploads/*` quedan
   en el CDN de Vercel (el backend las marca inmutables).
+- `/cv.pdf` sale también de la API, que sirve el CV publicado desde el panel
+  ([ADR 0015](https://github.com/Guss-dev-py/portafolio-backend/blob/main/docs/adr/0015-cv-en-la-base-con-historial.md)).
+  `public/cv-inicial.pdf` se usa mientras no se subió ninguno.
 - Fallback de SPA a `index.html`, `X-Robots-Tag: noindex` en `/admin`, caché de
   un año en `/assets/` (llevan hash) y headers de seguridad, incluida una CSP que
   solo permite scripts propios ([ADR 0014](docs/adr/0014-token-en-localstorage-con-csp.md)).
 
-La URL de Render está en el `destination` del primer rewrite de `vercel.json`: si
-se vuelve a crear el servicio, hay que cambiarla ahí. La guía completa (Supabase, Render, monitor)
+La URL de Render está en el `destination` de los dos primeros rewrites de
+`vercel.json`: si se vuelve a crear el servicio, hay que cambiarla en ambos. La guía completa (Supabase, Render, monitor)
 está en el README del backend.
 
 Variable de entorno en Vercel: **`VITE_SITE_URL`**, el dominio público.

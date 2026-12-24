@@ -9,6 +9,12 @@ export default defineConfig(({ mode }) => {
   // VITE_SITE_URL: dominio público (canonical, OG, sitemap). Ver vite/siteUrlPlugin.ts.
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   return {
+    // En producción lo reenvían vercel.json y nginx.conf.
+    server: {
+      proxy: {
+        '/cv.pdf': { target: env.VITE_API_URL || 'http://localhost:3001', rewrite: () => '/api/cv' },
+      },
+    },
     plugins: [
       react(),
       appShellPlugin(),

@@ -9,7 +9,7 @@ Se escribieron entre el 2026-07-29 y el 2026-07-30, cuando el proyecto era un mo
 | [0001](0001-css-modules-sobre-tailwind.md) | CSS Modules y tokens CSS, no Tailwind | aceptada |
 | [0002](0002-framer-motion-unica-capa-de-animacion.md) | framer-motion como única capa de animación, con tokens propios | aceptada |
 | [0003](0003-tres-temas-independientes.md) | Tres temas independientes, con el admin aislado del público | aceptada |
-| [0007](0007-react-19-estable-sin-canary.md) | React 19 estable; no se adopta la View Transition API | aceptada, con condición de reevaluación |
+| [0007](0007-react-19-estable-sin-canary.md) | React 19 estable; no se adopta el `<ViewTransition>` de React | aceptada, con condición de reevaluación |
 | [0008](0008-estado-de-pagina-por-contexto.md) | Estado de página en un provider por contexto, no en props | aceptada |
 | [0009](0009-code-splitting-en-el-limite-del-admin.md) | El code splitting corta en el límite del admin | aceptada |
 | [0010](0010-app-shell-para-crawlers-sin-javascript.md) | Un app shell en el HTML para los crawlers que no ejecutan JavaScript | aceptada, con revisión declarada |
