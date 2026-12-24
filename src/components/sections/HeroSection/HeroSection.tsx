@@ -78,6 +78,33 @@ function useTimestamp() {
   return ts;
 }
 
+/** Un renglón de la terminal. */
+function line({ type, text, href }: ScriptLine, i: number) {
+  if (type === 'blank') return <div key={`blank-${i}`} className={styles.blankLine} />;
+  if (type === 'stack') return (
+    <div key="stack" className={styles.stack}>
+      {STACK.map(([folder, items]) => (
+        <div key={folder}>
+          <span className={styles.stackDir}>{folder}</span>
+          <ul className={styles.stackItems}>
+            {items.map(item => <li key={item}>{item}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+  return (
+    <div key={`${type}-${i}`} className={`${styles.termLine} ${styles[type]}`}>
+      {type === 'cmd' && <span className={styles.prompt}>$ </span>}
+      {/* El hero no tenía ningún elemento interactivo: el comando final
+          es un link real al formulario, no texto que lo aparenta. */}
+      {href
+        ? <a href={href} className={styles.cmdLink}>{text}</a>
+        : <span>{text}</span>}
+    </div>
+  );
+}
+
 export function HeroSection() {
   const reduced = useReducedMotion();
   const { status: workStatus, loading } = usePublicWorkStatus();
@@ -115,8 +142,6 @@ export function HeroSection() {
     // `eslint-disable` que había acá tapaba justamente eso.
   }, [reduced]);
 
-  const lines = script.slice(0, visibleCount);
-
   return (
     <section id="inicio" className={styles.section}>
       <div className={styles.grid}>
@@ -131,34 +156,15 @@ export function HeroSection() {
             <span className={styles.termSession}>SESSION · LIVE</span>
           </div>
           <div className={styles.termBody}>
-            {lines.map((line, i) => {
-              if (line.type === 'blank') return <div key={`blank-${i}`} className={styles.blankLine} />;
-              if (line.type === 'stack') return (
-                <div key="stack" className={styles.stack}>
-                  {STACK.map(([folder, items]) => (
-                    <div key={folder}>
-                      <span className={styles.stackDir}>{folder}</span>
-                      <ul className={styles.stackItems}>
-                        {items.map(item => <li key={item}>{item}</li>)}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              );
-              return (
-                <div key={`${line.type}-${i}`} className={`${styles.termLine} ${styles[line.type]}`}>
-                  {line.type === 'cmd' && <span className={styles.prompt}>$ </span>}
-                  {/* El hero no tenía ningún elemento interactivo: el comando final
-                      es un link real al formulario, no texto que lo aparenta. */}
-                  {line.href
-                    ? <a href={line.href} className={styles.cmdLink}>{line.text}</a>
-                    : <span>{line.text}</span>}
-                </div>
-              );
-            })}
+            {script.slice(0, visibleCount).map(line)}
             <div className={styles.termLine}>
               <span className={styles.prompt}>$ </span>
               <span className={styles.cursor} />
+            </div>
+            {/* Lo que falta escribir ya ocupa su lugar: si la terminal creciera,
+                correría la página debajo del dedo. */}
+            <div className={styles.pending} aria-hidden="true">
+              {script.slice(visibleCount).map(line)}
             </div>
           </div>
           <div className={styles.termFooter}>

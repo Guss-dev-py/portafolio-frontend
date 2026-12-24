@@ -132,6 +132,10 @@
   height: 10px;
 }
 
+.pending {
+  visibility: hidden;
+}
+
 .prompt {
   color: var(--status-open-text);
   font-weight: 600;
