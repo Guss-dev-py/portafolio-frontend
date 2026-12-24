@@ -45,3 +45,7 @@ framer-motion era el 29 % del chunk inicial (motion-dom, framer-motion y motion-
 - Chunk inicial: de 129,3 kB a 101,5 kB con gzip. Las features pesan 27,3 kB y no bloquean el primer render.
 - `strict` hace fallar en runtime a cualquier `motion.*` que se cuele, y `vite/__tests__/lazyMotion.test.ts` lo detecta antes: un solo `motion.div` vuelve a meter el paquete entero en la carga inicial.
 - Los hooks (`useInView`, `useReducedMotion`) y `AnimatePresence` se siguen importando de `framer-motion`: son livianos y funcionan igual con `m`.
+
+## Actualización (2026-12-24): los despliegues animan `height`
+
+La regla es animar solo `transform` y `opacity`. Los contenidos que se despliegan (`components/Unfold`, variante `unfold`) son la excepción: lo que está debajo tiene que correrse junto con el borde, y con `transform` saltaría de golpe. Cuesta recalcular el layout en cada cuadro, durante 0,45 s y solo cuando alguien toca un botón. Ninguna otra animación puede tocar propiedades de layout.

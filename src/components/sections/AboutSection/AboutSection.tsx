@@ -1,22 +1,69 @@
-import { useRef, useState, type RefObject } from 'react';
+import { useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { m } from 'framer-motion';
 import { skillGroups } from '../../../data/skills';
 import { itbaCertificate as cert, formatIssued } from '../../../data/education';
+import { useMediaQuery } from '../../../hooks/useMediaQuery';
+import { Unfold } from '../../Unfold/Unfold';
 import { useInView } from '../../../motion/hooks/useInView';
 import { useReducedMotion } from '../../../motion/hooks/useReducedMotion';
 import { fadeUp, slideInLeft, staggerContainer, scaleIn } from '../../../motion/variants';
 import styles from './AboutSection.module.css';
+
+/** El ancho donde la sección ocupa varias pantallas y conviene plegarla. */
+const PHONE = '(max-width: 600px)';
 
 const totalSkills = skillGroups.reduce((acc, g) => acc + g.skills.length, 0);
 
 const [certThumb1x, certThumb2x] = cert.images;
 const certFull = cert.images[cert.images.length - 1];
 
+interface MetaBlockProps {
+  title: string;
+  hint: ReactNode;
+  collapsible: boolean;
+  children: ReactNode;
+}
+
+/** Recuadro con encabezado de tinta. En el teléfono, el encabezado lo pliega. */
+function MetaBlock({ title, hint, collapsible, children }: MetaBlockProps) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const head = (
+    <>
+      <span><span className={styles.sym} aria-hidden="true">//</span> {title}</span>
+      <span>{hint}</span>
+    </>
+  );
+
+  return (
+    <m.div className={styles.metaBlock} variants={slideInLeft}>
+      {collapsible ? (
+        <button
+          type="button"
+          className={`${styles.mbHead} ${styles.mbToggle}`}
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen(o => !o)}
+        >
+          {head}
+          <span className={styles.mbSign} aria-hidden="true">+</span>
+        </button>
+      ) : (
+        <div className={styles.mbHead}>{head}</div>
+      )}
+      <Unfold id={id} open={!collapsible || open} keepMounted>
+        {children}
+      </Unfold>
+    </m.div>
+  );
+}
+
 export function AboutSection() {
   const reduced = useReducedMotion();
   const { ref, isInView } = useInView();
   const animate = reduced || isInView ? 'visible' : 'hidden';
+  const phone = useMediaQuery(PHONE);
   const [expanded, setExpanded] = useState(false);
   const restRef = useRef<HTMLParagraphElement>(null);
 
@@ -45,20 +92,24 @@ export function AboutSection() {
           initial="hidden"
           animate={animate}
         >
-          <m.p className={styles.bioPara} variants={fadeUp}>
-            Mi interés por la programación nació con mis primeros ejercicios en Python. Lo que comenzó como curiosidad rápidamente se convirtió en el deseo de comprender cómo se construyen las herramientas digitales que utilizamos todos los días. Descubrir que podía transformar una idea en un programa, una aplicación web o un sistema completo fue lo que me impulsó a seguir aprendiendo y a interesarme también por áreas como la ciberseguridad.
-          </m.p>
-          <div id="bio-rest" className={`${styles.bioRest} ${expanded ? '' : styles.bioRestCollapsed}`}>
-            <m.p className={styles.bioPara} variants={fadeUp} ref={restRef} tabIndex={-1}>
-              Actualmente curso el segundo año de <strong>Ingeniería Informática en la UNPAZ</strong> y desarrollo proyectos full stack, tiendas de comercio electrónico y sistemas adaptados a necesidades específicas. Trabajo con tecnologías como React, TypeScript, Node.js, Express, Python y PostgreSQL, complementándolas con herramientas de infraestructura como Docker, Nginx y Linux. Lo que más disfruto del desarrollo es aplicar la creatividad dentro de un proceso técnico para convertir una necesidad abstracta en una solución real, funcional y útil para quien la utiliza.
-            </m.p>
+          <div>
             <m.p className={styles.bioPara} variants={fadeUp}>
-              Fuera de la tecnología, disfruto de la pesca, el trekking, la música, tocar la guitarra y compartir un mate. También intento mantener un equilibrio entre la universidad, mis proyectos, el gimnasio y el tiempo con amigos. Mi objetivo profesional es continuar creciendo como desarrollador, especializarme en <strong>ciberseguridad</strong> y participar en proyectos de gran escala dentro de una empresa donde pueda asumir desafíos cada vez más complejos.
+              Mi interés por la programación nació con mis primeros ejercicios en Python. Lo que comenzó como curiosidad rápidamente se convirtió en el deseo de comprender cómo se construyen las herramientas digitales que utilizamos todos los días. Descubrir que podía transformar una idea en un programa, una aplicación web o un sistema completo fue lo que me impulsó a seguir aprendiendo y a interesarme también por áreas como la ciberseguridad.
             </m.p>
+            <Unfold id="bio-rest" open={!phone || expanded} keepMounted>
+              <div className={styles.bioRest}>
+                <m.p className={styles.bioPara} variants={fadeUp} ref={restRef} tabIndex={-1}>
+                  Actualmente curso el segundo año de <strong>Ingeniería Informática en la UNPAZ</strong> y desarrollo proyectos full stack, tiendas de comercio electrónico y sistemas adaptados a necesidades específicas. Trabajo con tecnologías como React, TypeScript, Node.js, Express, Python y PostgreSQL, complementándolas con herramientas de infraestructura como Docker, Nginx y Linux. Lo que más disfruto del desarrollo es aplicar la creatividad dentro de un proceso técnico para convertir una necesidad abstracta en una solución real, funcional y útil para quien la utiliza.
+                </m.p>
+                <m.p className={styles.bioPara} variants={fadeUp}>
+                  Fuera de la tecnología, disfruto de la pesca, el trekking, la música, tocar la guitarra y compartir un mate. También intento mantener un equilibrio entre la universidad, mis proyectos, el gimnasio y el tiempo con amigos. Mi objetivo profesional es continuar creciendo como desarrollador, especializarme en <strong>ciberseguridad</strong> y participar en proyectos de gran escala dentro de una empresa donde pueda asumir desafíos cada vez más complejos.
+                </m.p>
+              </div>
+            </Unfold>
           </div>
-          {/* Solo se ve en el teléfono, donde la bio ocupaba casi dos pantallas
-              antes de los proyectos. */}
-          {!expanded && (
+          {/* Solo en el teléfono, donde la bio ocupaba casi dos pantallas antes
+              de los proyectos. */}
+          {phone && !expanded && (
             <button
               type="button"
               className={styles.readMore}
@@ -83,11 +134,7 @@ export function AboutSection() {
               formación es dato duro y no estaba en ningún lado más que una
               línea del hero. Se usa la misma retícula clave/valor que el bloque
               de stack para no inventar vocabulario nuevo. */}
-          <m.div className={styles.metaBlock} variants={slideInLeft}>
-            <div className={styles.mbHead}>
-              <span><span className={styles.sym}>//</span> educación</span>
-              <span>2 registros</span>
-            </div>
+          <MetaBlock title="educación" hint="2 registros" collapsible={phone}>
             <div className={styles.mbBody}>
               {/* Jerarquía, no grilla: la carrera manda, la institución la
                   sostiene. Los dos registros del sitio hacen el contraste —
@@ -130,13 +177,9 @@ export function AboutSection() {
                 </div>
               </div>
             </div>
-          </m.div>
+          </MetaBlock>
 
-          <m.div className={styles.metaBlock} variants={slideInLeft}>
-            <div className={styles.mbHead}>
-              <span><span className={styles.sym}>//</span> stack</span>
-              <span>{totalSkills} herramientas</span>
-            </div>
+          <MetaBlock title="stack" hint={`${totalSkills} herramientas`} collapsible={phone}>
             <div className={`${styles.mbBody} ${styles.stackBody}`}>
               {skillGroups.map(group => (
                 <div key={group.category} className={styles.srRow}>
@@ -154,19 +197,15 @@ export function AboutSection() {
                 </div>
               ))}
             </div>
-          </m.div>
+          </MetaBlock>
 
-          <m.div className={styles.metaBlock} variants={slideInLeft}>
-            <div className={styles.mbHead}>
-              <span><span className={styles.sym}>//</span> sectores de interés</span>
-              <span>★</span>
-            </div>
+          <MetaBlock title="sectores de interés" hint={<span aria-hidden="true">★</span>} collapsible={phone}>
             <div className={styles.mbBody}>
               <span className={styles.mbBodyText}>
                 Desarrollo backend y APIs, tecnología financiera (FinTech), productos SaaS B2B y Ciberseguridad (Secure APIs, Cloud Security, Pentesting).
               </span>
             </div>
-          </m.div>
+          </MetaBlock>
         </m.div>
       </div>
     </section>

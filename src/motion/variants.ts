@@ -135,3 +135,41 @@ export const fadeOnly = {
   visible: { opacity: 1, transition: { duration: duration.fast, ease: ease.out } },
   exit: { opacity: 0, transition: { duration: duration.fast, ease: ease.out } },
 };
+
+/**
+ * Contenido que se despliega. Es la única animación de `height` del sitio: lo
+ * que sigue tiene que correrse junto con el borde, y con `transform` saltaría.
+ * El recorte se saca al terminar para no comerse los anillos de foco.
+ */
+export const unfold = {
+  closed: {
+    height: 0,
+    opacity: 0,
+    overflow: 'hidden',
+    transition: {
+      height: { duration: duration.base, ease: ease.inOut },
+      opacity: { duration: duration.fast, ease: ease.out },
+    },
+  },
+  opened: {
+    height: 'auto',
+    opacity: 1,
+    overflow: 'hidden',
+    transition: {
+      height: { duration: duration.moderate, ease: ease.inOut },
+      opacity: { duration: duration.moderate, ease: ease.out },
+    },
+    transitionEnd: { overflow: 'visible' },
+  },
+};
+
+/** Con movimiento reducido el lugar se abre de una y el contenido se funde. */
+export const unfoldReduced = {
+  closed: { height: 0, opacity: 0, overflow: 'hidden', transition: { duration: 0 } },
+  opened: {
+    height: 'auto',
+    opacity: 1,
+    overflow: 'visible',
+    transition: { height: { duration: 0 }, opacity: { duration: duration.fast, ease: ease.out } },
+  },
+};

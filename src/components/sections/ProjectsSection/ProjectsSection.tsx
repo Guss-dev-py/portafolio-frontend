@@ -9,6 +9,7 @@ import { fadeUp, staggerContainer } from '../../../motion/variants';
 import { duration, ease, stagger, offset } from '../../../motion/tokens';
 import { resolveAssetUrl } from '../../../api/client';
 import type { Project } from '../../../types';
+import { Unfold } from '../../Unfold/Unfold';
 import { ProjectDetail } from './ProjectDetail';
 import { hasDetail, projectLinks } from './projectInfo';
 import styles from './ProjectsSection.module.css';
@@ -138,7 +139,9 @@ function ProjectRow({ project: p, index }: { project: Project; index: number }) 
         </div>
         <span className={styles.rowYear}>{relYear(p.createdAt)}</span>
       </m.div>
-      {detailOpen && <ProjectDetail project={p} id={detailId} />}
+      <Unfold open={detailOpen}>
+        <ProjectDetail project={p} id={detailId} />
+      </Unfold>
     </>
   );
 }
