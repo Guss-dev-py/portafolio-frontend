@@ -9,6 +9,8 @@ interface ScriptLine {
   text?: string;
   /** Ancla a la que navega la línea. Convierte el comando en un link real. */
   href?: string;
+  /** Texto que todavía no llegó: le guarda el lugar. */
+  reserve?: string;
 }
 
 /** Lo que lista `ls stack/`, por carpeta. */
@@ -19,7 +21,7 @@ const STACK: [string, string[]][] = [
   ['devops/',   ['docker', 'nginx', 'linux']],
 ];
 
-function buildScript(statusLine: string): ScriptLine[] {
+function buildScript(statusLine: string, reserve?: string): ScriptLine[] {
   return [
     { type: 'cmd',   text: 'whoami' },
     { type: 'out',   text: 'augusto.freire - fullstack developer · buenos aires, ar' },
@@ -33,7 +35,7 @@ function buildScript(statusLine: string): ScriptLine[] {
     { type: 'stack' },
     { type: 'blank' },
     { type: 'cmd',   text: 'status' },
-    { type: 'out_h', text: statusLine },
+    { type: 'out_h', text: statusLine, reserve },
     { type: 'out',   text: '> ubicación: buenos aires, AR (GMT-3)' },
     { type: 'out',   text: '> estudios:  ing. informática · UNPAZ' },
     { type: 'out',   text: '> focos:     fintech · saas b2b · ciberseguridad' },
@@ -79,7 +81,7 @@ function useTimestamp() {
 }
 
 /** Un renglón de la terminal. */
-function line({ type, text, href }: ScriptLine, i: number) {
+function line({ type, text, href, reserve }: ScriptLine, i: number) {
   if (type === 'blank') return <div key={`blank-${i}`} className={styles.blankLine} />;
   if (type === 'stack') return (
     <div key="stack" className={styles.stack}>
@@ -100,7 +102,7 @@ function line({ type, text, href }: ScriptLine, i: number) {
           es un link real al formulario, no texto que lo aparenta. */}
       {href
         ? <a href={href} className={styles.cmdLink}>{text}</a>
-        : <span>{text}</span>}
+        : <span className={reserve && styles.waiting} data-reserve={reserve}><span>{text}</span></span>}
     </div>
   );
 }
@@ -109,7 +111,10 @@ export function HeroSection() {
   const reduced = useReducedMotion();
   const { status: workStatus, loading } = usePublicWorkStatus();
   const unknown = loading ? 'consultando…' : 'sin datos por ahora';
-  const script = buildScript(workStatus ? STATUS_LINE[workStatus] : `> ${unknown}`);
+  const script = buildScript(
+    workStatus ? STATUS_LINE[workStatus] : `> ${unknown}`,
+    loading ? STATUS_LINE.open : undefined,
+  );
   const [visibleCount, setVisibleCount] = useState(reduced ? LINE_DELAYS.length : 0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const timestamp = useTimestamp();

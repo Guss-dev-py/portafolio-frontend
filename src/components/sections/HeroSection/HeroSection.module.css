@@ -136,6 +136,19 @@
   visibility: hidden;
 }
 
+/* Mientras se consulta, el renglón ya mide lo que va a medir la respuesta. */
+.waiting {
+  display: grid;
+}
+.waiting > span,
+.waiting::after {
+  grid-area: 1 / 1;
+}
+.waiting::after {
+  content: attr(data-reserve);
+  visibility: hidden;
+}
+
 .prompt {
   color: var(--status-open-text);
   font-weight: 600;
