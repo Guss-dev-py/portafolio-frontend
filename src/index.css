@@ -255,9 +255,8 @@ body[data-particles="on"] .topnav { background: var(--bg-veil-strong); backdrop-
 body[data-particles="on"] .footer { background: var(--footer-bg); }
 
 /* ── Cambio de tema ───────────────────────────────────────────────────
-   El tema nuevo se imprime de arriba hacia abajo sobre el anterior. Mientras
-   dura, los colores no hacen su propia transición: la foto nueva tiene que
-   salir ya entintada. */
+   El tema nuevo se imprime de arriba hacia abajo sobre el anterior. Los colores
+   no hacen su propia transición: la foto nueva tiene que salir ya entintada. */
 ::view-transition {
   pointer-events: none;
 }

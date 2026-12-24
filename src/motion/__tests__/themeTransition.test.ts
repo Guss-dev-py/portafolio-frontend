@@ -4,12 +4,12 @@ import { withThemeTransition } from '../themeTransition';
 const root = document.documentElement;
 const reducedMotion = (matches: boolean) => vi.stubGlobal('matchMedia', () => ({ matches }));
 
-/** Imita la API del navegador: corre el cambio y deja terminar la animación a mano. */
+/** Imita la API del navegador: corre el cambio y deja a mano el momento en que ya sacó las fotos. */
 function fakeViewTransitions() {
   const ends: (() => void)[] = [];
   const start = vi.fn((change: () => void) => {
     change();
-    return { finished: new Promise<void>(resolve => ends.push(resolve)) };
+    return { ready: new Promise<void>(resolve => ends.push(resolve)), finished: new Promise<void>(() => {}) };
   });
   Object.assign(document, { startViewTransition: start });
   return { start, end: async (i: number) => { ends[i](); await Promise.resolve(); await Promise.resolve(); } };
@@ -38,7 +38,7 @@ describe('withThemeTransition', () => {
     expect(start).not.toHaveBeenCalled();
   });
 
-  it('con soporte, el cambio ocurre adentro de la transición y la marca se va al terminar', async () => {
+  it('el cambio ocurre adentro de la transición, y la marca se va apenas están las fotos', async () => {
     reducedMotion(false);
     const { start, end } = fakeViewTransitions();
     const change = vi.fn(() => expect(root).toHaveAttribute('data-theme-changing'));

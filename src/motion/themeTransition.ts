@@ -16,6 +16,7 @@ export function withThemeTransition(change: () => void) {
   const turn = ++running;
   root.dataset.themeChanging = '';
   const done = () => { if (turn === running) delete root.dataset.themeChanging; };
-  // flushSync: la foto nueva se saca apenas vuelve esta función.
-  document.startViewTransition(() => flushSync(change)).finished.then(done, done);
+  // flushSync: la foto nueva se saca apenas vuelve esta función. Con las fotos
+  // sacadas, lo que se toque durante el efecto se puede volver a animar.
+  document.startViewTransition(() => flushSync(change)).ready.then(done, done);
 }

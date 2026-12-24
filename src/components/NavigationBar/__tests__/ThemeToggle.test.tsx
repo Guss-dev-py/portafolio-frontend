@@ -70,7 +70,7 @@ describe('ThemeToggle (NavigationBar)', () => {
       startViewTransition: (change: () => void) => {
         change();
         shot = document.documentElement.dataset.theme;
-        return { finished: Promise.resolve() };
+        return { ready: Promise.resolve() };
       },
     });
     render(<NavigationBar />);
