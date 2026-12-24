@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { withThemeTransition } from '../motion/themeTransition';
 
 export type AdminTheme = 'paper' | 'hacker';
 
@@ -35,7 +36,7 @@ export function useAdminTheme() {
     };
   }, []);
 
-  const toggleTheme = () => setTheme(t => (t === 'paper' ? 'hacker' : 'paper'));
+  const toggleTheme = () => withThemeTransition(() => setTheme(t => (t === 'paper' ? 'hacker' : 'paper')));
 
   return { theme, toggleTheme };
 }

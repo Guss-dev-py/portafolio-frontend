@@ -76,6 +76,8 @@
   /* Feedback de press: la tabla de duración pide 100-160ms con ease-out.
      --t-fast (80ms linear) quedaba corto y con la curva equivocada. */
   --t-press: 140ms var(--ease-out);
+  /* La hoja nueva tapa a la vieja: ver «Cambio de tema». */
+  --t-theme: 600ms cubic-bezier(0.4, 0, 0.2, 1);
   --z-page: 2; --z-nav: 50; --z-dialog: 9000; --z-toast: 9100;
   font: 400 13px/1.5 var(--mono);
   color: var(--ink);
@@ -251,3 +253,32 @@ body[data-particles="on"] .section { background: transparent; }
 body[data-particles="on"] .regbar,
 body[data-particles="on"] .topnav { background: var(--bg-veil-strong); backdrop-filter: blur(2px); }
 body[data-particles="on"] .footer { background: var(--footer-bg); }
+
+/* ── Cambio de tema ───────────────────────────────────────────────────
+   El tema nuevo se imprime de arriba hacia abajo sobre el anterior. Mientras
+   dura, los colores no hacen su propia transición: la foto nueva tiene que
+   salir ya entintada. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: theme-print var(--t-theme) both;
+}
+
+@keyframes theme-print {
+  from { clip-path: inset(0 0 100% 0); }
+  to   { clip-path: inset(0); }
+}
+
+[data-theme-changing] *,
+[data-theme-changing] *::before,
+[data-theme-changing] *::after {
+  transition: none !important;
+}

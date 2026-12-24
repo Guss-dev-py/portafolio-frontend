@@ -33,3 +33,9 @@ Para transiciones y animaciones de salida se usa `AnimatePresence` de framer-mot
 ## Condición de reevaluación
 
 **Reabrir esta decisión cuando `ViewTransition` llegue a React estable.** En ese momento, comparar contra lo que se haya construido con `AnimatePresence` en la Fase 2 antes de migrar nada.
+
+## Actualización (2026-12-24): la API del navegador sí, para el cambio de tema
+
+Lo que exige canary es el componente `<ViewTransition>` de React. `document.startViewTransition` es del navegador y no toca la versión de React, así que los motivos de arriba no lo alcanzan. Se usa en un solo lugar, `motion/themeTransition.ts`: framer-motion no puede animar un cambio de tema, que afecta a todos los elementos a la vez.
+
+El efecto está en `index.css`. Sin soporte (Safari anterior a 18, Firefox anterior a 144) o con movimiento reducido, el tema cambia de inmediato. La decisión sobre `<ViewTransition>` y su condición de reevaluación siguen igual.

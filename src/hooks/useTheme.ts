@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { withThemeTransition } from '../motion/themeTransition';
 
 export type Theme = 'light' | 'dark';
 
@@ -24,7 +25,7 @@ export function useTheme() {
     } catch { /* noop */ }
   }, [theme]);
 
-  const toggleTheme = () => setTheme(t => (t === 'light' ? 'dark' : 'light'));
+  const toggleTheme = () => withThemeTransition(() => setTheme(t => (t === 'light' ? 'dark' : 'light')));
 
   return { theme, toggleTheme };
 }

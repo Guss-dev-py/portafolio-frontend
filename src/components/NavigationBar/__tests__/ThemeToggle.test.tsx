@@ -61,4 +61,21 @@ describe('ThemeToggle (NavigationBar)', () => {
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(screen.getByRole('button', { name: 'Activar modo claro' })).toBeInTheDocument();
   });
+
+  // El navegador saca la segunda foto apenas vuelve la función: el tema ya tiene que estar puesto.
+  it('con transición, el tema queda aplicado antes de que el navegador saque la foto nueva', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    let shot: string | undefined;
+    Object.assign(document, {
+      startViewTransition: (change: () => void) => {
+        change();
+        shot = document.documentElement.dataset.theme;
+        return { finished: Promise.resolve() };
+      },
+    });
+    render(<NavigationBar />);
+    fireEvent.click(screen.getByRole('button', { name: 'Activar modo oscuro' }));
+    expect(shot).toBe('dark');
+    Reflect.deleteProperty(document, 'startViewTransition');
+  });
 });
