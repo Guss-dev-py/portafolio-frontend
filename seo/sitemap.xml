@@ -4,19 +4,17 @@
   (#sobre, #proyectos, #contacto) son anclas del mismo documento y NO van como
   URLs propias — serían duplicados del canonical.
 
-  /admin/* queda afuera a propósito: es una herramienta privada, y además está
-  con Disallow en robots.txt y con X-Robots-Tag: noindex en Nginx.
+  /admin/* queda afuera a propósito: es una herramienta privada.
 
-  Sin <priority> ni <changefreq>: Google los ignora desde hace años.
-  Los <lastmod> son fechas reales de modificación, no la fecha de generación.
+  <lastmod> es la fecha real del último cambio de contenido. El CV no la lleva
+  porque se cambia desde el panel, sin publicar el sitio.
 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>__SITE_URL__/</loc>
-    <lastmod>2026-07-30</lastmod>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>__SITE_URL__/cv.pdf</loc>
-    <lastmod>2026-06-12</lastmod>
   </url>
 </urlset>
