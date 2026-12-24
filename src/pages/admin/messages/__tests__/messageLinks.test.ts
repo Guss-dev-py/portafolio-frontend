@@ -10,7 +10,8 @@
 
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { gmailReplyUrl, formatDate } from '../messageLinks';
+import { gmailReplyUrl } from '../messageLinks';
+import { formatDate } from '../../../../utils/date';
 
 const msg = (over: Partial<{ name: string; email: string; message: string }> = {}) => ({
   name: 'Augusto',

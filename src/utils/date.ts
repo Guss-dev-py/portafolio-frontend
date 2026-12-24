@@ -21,3 +21,18 @@ export function relDateHours(iso: string): string {
   if (days === 1) return 'Ayer';
   return `Hace ${days}d`;
 }
+
+/** Se muestra cuando la fecha no parsea, en vez del "Invalid Date" del motor. */
+const FECHA_INVALIDA = '—';
+
+export function formatDate(iso: string): string {
+  const d = new Date(iso);
+  // `toLocaleString` sobre una fecha inválida devuelve el literal en inglés
+  // "Invalid Date", que se colaba tal cual en un panel que está todo en español.
+  if (Number.isNaN(d.getTime())) return FECHA_INVALIDA;
+
+  return d.toLocaleString('es-AR', {
+    day: '2-digit', month: '2-digit', year: 'numeric',
+    hour: '2-digit', minute: '2-digit',
+  });
+}

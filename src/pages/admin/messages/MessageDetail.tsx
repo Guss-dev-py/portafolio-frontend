@@ -1,5 +1,5 @@
 import { useMessagesPage } from './messagesContext';
-import { formatDate } from './messageLinks';
+import { formatDate } from '../../../utils/date';
 import { asciiBox } from '../../../utils/asciiBox';
 import { DETAIL_ID } from './useMessageSelection';
 import { ActiveMessageActions, TrashedMessageActions } from './MessageDetailActions';
