@@ -87,11 +87,6 @@
   font-size: var(--fs-13);
   font-weight: 600;
   cursor: pointer;
-  transition: transform var(--t-press);
-}
-
-.readMore:active {
-  transform: scale(0.97);
 }
 
 /* Meta col */
@@ -128,15 +123,10 @@
   border: 0;
   text-align: left;
   cursor: pointer;
-  transition: transform var(--t-press);
 }
 
 .mbToggle > :first-child {
   flex: 1;
-}
-
-.mbToggle:active {
-  transform: scale(0.985);
 }
 
 .mbSign {
@@ -148,6 +138,12 @@
 /* El + girado es la × de «Cerrar detalle». */
 .mbToggle[aria-expanded='true'] .mbSign {
   transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mbSign {
+    transition: none;
+  }
 }
 
 .mbBody {
