@@ -149,6 +149,19 @@ describe('subir', () => {
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
   });
 
+  it('si se corta la respuesta, muestra lo que quedó guardado y no asegura que falló', async () => {
+    await show([NEW]);
+    vi.mocked(api.uploadCv).mockImplementation(async file => {
+      server = [{ ...NEW, id: 'guardado', filename: file.name }, ...publishIn(server, '')];
+      throw new ApiError(0, 'No se pudo conectar');
+    });
+    pick(pdf());
+    expect(await notice(/antes de repetirlo/)).toBeInTheDocument();
+    await waitFor(() => expect(row('Currículum.pdf')).toHaveTextContent(/PUBLICADO/));
+    expect(within(screen.getByRole('status')).queryByText(/No se subió/)).not.toBeInTheDocument();
+    await waitFor(() => expect(uploadButton()).toHaveFocus());
+  });
+
   it('una lista pedida antes de subir no pisa al recién subido', async () => {
     let answerLate!: (cvs: Cv[]) => void;
     vi.mocked(api.getCvHistory).mockReturnValueOnce(new Promise(resolve => { answerLate = resolve; }));
@@ -180,6 +193,15 @@ describe('publicar', () => {
     expect(await notice(/tuvo un problema/)).toBeInTheDocument();
     await waitFor(() => expect(button).toHaveFocus());
   });
+
+  it('si ya lo habían eliminado, la fila se va y el foco no se pierde', async () => {
+    await show([NEW, OLD]);
+    vi.mocked(api.publishCv).mockRejectedValue(new ApiError(404, 'Ese CV ya no está.'));
+    server = [NEW];
+    fireEvent.click(screen.getByRole('button', { name: /^Publicar CV 2025\.pdf/ }));
+    await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(1));
+    await waitFor(() => expect(uploadButton()).toHaveFocus());
+  });
 });
 
 describe('eliminar', () => {
@@ -200,6 +222,15 @@ describe('eliminar', () => {
     await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(1));
     expect(api.deleteCv).toHaveBeenCalledExactlyOnceWith('viejo');
     await waitFor(() => expect(uploadButton()).toHaveFocus());
+  });
+
+  it('si falla, el foco vuelve a su botón', async () => {
+    await show([NEW, OLD]);
+    vi.mocked(api.deleteCv).mockRejectedValue(new ApiError(500, 'El servidor tuvo un problema.'));
+    ask();
+    confirm();
+    expect(await notice(/tuvo un problema/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Eliminar CV 2025\.pdf/ })).toHaveFocus());
   });
 
   it('si lo publicaron desde otra pestaña, avisa y trae la lista de nuevo', async () => {

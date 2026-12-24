@@ -31,9 +31,17 @@ function save(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
 }
 
+const deleteId = (cv: Cv) => `cv-delete-${cv.id}`;
+
+type Task = 'upload' | 'change' | 'download';
+
+/** El servidor pudo haber hecho el cambio aunque la respuesta no llegara. */
+const isUnconfirmed = (task: Task, err: unknown) =>
+  task !== 'download' && err instanceof ApiError && (err.status === 0 || err.status >= 502);
+
 export function CvSection() {
   const { cvs, loading, error, reload, upload, publish, remove } = useCvHistory();
-  const [busy, setBusy] = useState<'upload' | 'other' | null>(null);
+  const [busy, setBusy] = useState<Task | null>(null);
   const [pending, setPending] = useState<Cv | null>(null);
   const picker = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -41,17 +49,23 @@ export function CvSection() {
 
   /** Un pedido a la vez. Si sale bien el foco va a `next`: el botón tocado puede haberse ido. */
   const run = async (
-    kind: 'upload' | 'other', failure: string, action: () => Promise<void>, buttonId: string, next = buttonId,
+    task: Task, failure: string, action: () => Promise<void>, buttonId: string, next = buttonId,
   ) => {
-    setBusy(kind);
+    setBusy(task);
     let target = next;
     try {
       await action();
     } catch (err) {
       target = buttonId;
-      toast({ title: failure, msg: err instanceof Error ? err.message : 'Probá de nuevo.', variant: 'danger' });
-      // La lista de esta pantalla quedó vieja: se cambió desde otro lado.
-      if (err instanceof ApiError && (err.status === 404 || err.status === 409)) reload();
+      toast(isUnconfirmed(task, err)
+        ? {
+          title: 'No llegó la respuesta',
+          msg: 'Puede que el cambio haya quedado hecho. Fijate en el historial antes de repetirlo.',
+          variant: 'danger',
+        }
+        : { title: failure, msg: err instanceof Error ? err.message : 'Probá de nuevo.', variant: 'danger' });
+      // La lista de esta pantalla puede ser vieja, y el botón tocado ya no estar.
+      await reload();
     } finally {
       setBusy(null);
       focusOn([target, UPLOAD_ID]);
@@ -77,21 +91,21 @@ export function CvSection() {
     }, UPLOAD_ID);
   };
 
-  const publishOne = (cv: Cv, buttonId: string) => run('other', 'No se publicó el CV', async () => {
+  const publishOne = (cv: Cv, buttonId: string) => run('change', 'No se publicó el CV', async () => {
     await publish(cv.id);
     toast({ title: 'CV publicado', msg: cv.filename, variant: 'ok' });
   }, buttonId, VIEW_ID);
 
-  const download = (cv: Cv, buttonId: string) => run('other', 'No se descargó el CV', async () => {
+  const download = (cv: Cv, buttonId: string) => run('download', 'No se descargó el CV', async () => {
     save(await downloadCv(cv.id), cv.filename);
   }, buttonId);
 
   const removePending = async () => {
     if (!pending) return;
-    await run('other', 'No se eliminó el CV', async () => {
+    await run('change', 'No se eliminó el CV', async () => {
       await remove(pending.id);
       toast({ title: 'CV eliminado', msg: pending.filename, variant: 'ok' });
-    }, UPLOAD_ID);
+    }, deleteId(pending), UPLOAD_ID);
     setPending(null);
   };
 
@@ -182,6 +196,7 @@ export function CvSection() {
                   </button>
                   {!cv.isCurrent && (
                     <button
+                      id={deleteId(cv)}
                       type="button"
                       className={admin.btnDanger}
                       onClick={() => setPending(cv)}
