@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { lazy, Suspense, Component } from "react";
 import { LazyMotion } from "framer-motion";
+import { Analytics } from "@vercel/analytics/react";
 import type { ReactNode, ErrorInfo } from "react";
 import { NavigationBar } from "./components/NavigationBar/NavigationBar";
 import { RegBar } from "./components/RegBar/RegBar";
@@ -155,6 +156,7 @@ function App() {
           </Route>
           <Route path="/*" element={<PortfolioApp />} />
         </Routes>
+        <Analytics />
       </BrowserRouter>
     </ToastProvider>
     </ErrorBoundary>
