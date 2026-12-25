@@ -84,6 +84,9 @@ está en el README del backend.
 Variable de entorno en Vercel: **`VITE_SITE_URL`**, el dominio público.
 `VITE_API_URL` no hace falta: sin ella, un build de producción usa `/api`.
 
+Las visitas se cuentan con Vercel Web Analytics, solo en ese dominio y sin el
+panel (`src/components/VisitStats`).
+
 ---
 
 ## Dominio público (`VITE_SITE_URL`)

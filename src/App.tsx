@@ -13,6 +13,7 @@ import { ToastProvider } from "./components/Toast/Toast";
 import { WorkStatusProvider } from "./hooks/WorkStatusProvider";
 import { useHashLanding } from "./hooks/useHashLanding";
 import { BackToTop } from "./components/BackToTop/BackToTop";
+import { VisitStats } from "./components/VisitStats/VisitStats";
 import { AuthGuard } from "./pages/admin/AuthGuard";
 import { ADMIN_BASE, ADMIN_SEGMENTS } from "./config/adminRoutes";
 import { retryImport } from "./utils/retryImport";
@@ -122,6 +123,7 @@ function PortfolioApp() {
         <Footer />
         <BackToTop />
       </div>
+      <VisitStats />
     </WorkStatusProvider>
   );
 }
